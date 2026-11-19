@@ -3,18 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "nest start --watch",
+    "dev": "nest start --watch --exec 'node --env-file-if-exists=../../.env'",
     "build": "nest build",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
-    "db:push": "drizzle-kit push",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:setup": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/setup.sql",
+    "db:seed": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/seed-dev.sql",
+    "test": "node --env-file-if-exists=../../.env --test test/*.test.mjs",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",
     "@nestjs/core": "12.5.1",
     "@nestjs/platform-express": "12.5.1",
     "drizzle-orm": "0.45.4",
+    "jose": "6.2.18",
     "postgres": "4.1.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"

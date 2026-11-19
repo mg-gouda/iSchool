@@ -15,8 +15,9 @@ services:
   # Auth: SSO (SAML/OIDC), MFA, user federation — not built in-house.
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
-    command: start-dev
+    command: start-dev --import-realm
     environment: { KC_BOOTSTRAP_ADMIN_USERNAME: admin, KC_BOOTSTRAP_ADMIN_PASSWORD: admin }
+    volumes: [./infra/keycloak:/opt/keycloak/data/import:ro]
     ports: ["${KEYCLOAK_PORT:-8090}:8080"]
 
   minio:

@@ -52,3 +52,6 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 
 ## Decisions log
 - 2026-11-19: defaults above accepted. Old `~/iLMS` Flask stub abandoned.
+- 2026-11-19: Auth = Keycloak realm `ischool` (single realm), API verifies JWT via JWKS. Login→tenant via `core.account.keycloak_sub` (security-definer `core.resolve_account`), so one login = one tenant for now. Per-school SSO later via Keycloak Organizations/IdP brokering.
+- 2026-11-19: API connects as non-superuser `ischool_app`; tenant scope via `withTenant()` → tx-local `app.tenant_id`. audit_log append-only for app role.
+- 2026-11-19: Migrations via `drizzle-kit generate/migrate`; `push` banned (drops policy USING → deny-all).
