@@ -1,0 +1,54 @@
+# iSchool — LMS + SMS plan
+
+Working name **iSchool**. One platform, two products: **SMS** (School Management) + **LMS** (Learning Management).
+
+## Defaults (2026-11-19, owner said "use defaults" — revisit any)
+| Q | Default |
+|---|---|
+| Market / curricula | Egypt first. Egyptian national + IGCSE + American. Grading engine configurable per school (scales, weights, terms). No hardcoded curriculum. |
+| Tenancy | Multi-tenant SaaS. Tenant = school group → schools → campuses. Single-school customer = group of one. |
+| Hosting | Cloud, one region. On-prem/gov = later, same images. |
+| Languages | Arabic + English, RTL from day 1. |
+| Name | iSchool (working). |
+
+## Enterprise from day 1 — yes / no
+**Yes:** multi-tenancy w/ Postgres RLS, SSO (SAML/OIDC) + MFA via Keycloak, RBAC scoped to school/campus/section, audit log, AR/EN RTL, data export, backups, API-first, standards (LTI 1.3, OneRoster, xAPI/SCORM) in P7.
+**No (until load proves need):** microservices, k8s, Kafka/event bus, own video/auth infra.
+
+## Architecture
+- **Modular monolith** `apps/api` (NestJS). Module boundaries = Postgres schemas: `core`, `sms`, `lms`. Modules never write each other's tables; they call services or emit outbox events.
+- **Apps:** `apps/sms` (admin/staff portal), `apps/lms` (teacher/student/parent portal, PWA). Native mobile later.
+- **Shared core:** tenancy, person (one human, many roles), accounts (Keycloak `sub`), role assignments, academic structure (year/term/grade/section/subject), enrollment, audit, outbox.
+- **Integration rule:** SMS = source of truth for people, enrollment, sections, timetable.
+  - section created → LMS course auto-provisioned, roster synced
+  - LMS grades → SMS gradebook → report cards
+  - live-class attendance → SMS attendance
+  - transport = `core.outbox` table + BullMQ worker. No broker.
+
+## Stack
+Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · Keycloak · MinIO/S3 · Meilisearch (later) · Bunny Stream (video) · Zoom/Teams/BBB (live) · Paymob/Fawry (fees).
+
+## Modules
+**SMS:** admissions (inquiry→application→test→offer→enroll), SIS, guardians, staff (lite), timetable, attendance, assessments/gradebook, report cards/transcripts, fees/invoices, transport, comms (SMS/WhatsApp/email/push), discipline/health.
+**LMS:** courses, content (lessons, SCORM/H5P/xAPI import), assignments + rubrics, quizzes + question bank, live classes, discussions, grading, progress analytics, certificates, parent view.
+**Cut:** library, inventory, payroll → integrate external later.
+
+## Phases
+| # | Phase | Scope |
+|---|---|---|
+| P0 | Foundation | monorepo, tenancy+RLS, Keycloak SSO/RBAC, audit, outbox, i18n/RTL, design system, CI. Login = compact glass form on black abstract blurred bg. |
+| P1 | SIS core | academic structure CRUD, students/guardians/staff, enrollment, CSV import |
+| P2 | Daily ops | timetable, attendance, comms |
+| P3 | LMS core | auto-provisioned courses, content, assignments, quizzes, grading |
+| P4 | Assessment loop | unified gradebook, report cards, transcripts |
+| P5 | Money | fees, invoices, online pay, sibling/other discounts |
+| P6 | Admissions + PWA | admissions funnel, parent/student PWA |
+| P7 | Enterprise extras | LTI 1.3, OneRoster, analytics warehouse, SLA ops |
+
+## Open questions
+- Confirm curricula list + first pilot school.
+- Gov/on-prem customers expected? (affects P7 priority)
+- Final product name / brand palette.
+
+## Decisions log
+- 2026-11-19: defaults above accepted. Old `~/iLMS` Flask stub abandoned.
