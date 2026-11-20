@@ -17,7 +17,9 @@ services:
     image: quay.io/keycloak/keycloak:26.4
     command: start-dev --import-realm
     environment: { KC_BOOTSTRAP_ADMIN_USERNAME: admin, KC_BOOTSTRAP_ADMIN_PASSWORD: admin }
-    volumes: [./infra/keycloak:/opt/keycloak/data/import:ro]
+    volumes:
+      - ./infra/keycloak/ischool-realm.json:/opt/keycloak/data/import/ischool-realm.json:ro
+      - ./infra/keycloak/themes/ischool:/opt/keycloak/themes/ischool:ro
     ports: ["${KEYCLOAK_PORT:-8090}:8080"]
 
   minio:

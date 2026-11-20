@@ -6,7 +6,10 @@
   "loginWithEmailAllowed": true,
   "bruteForceProtected": true,
   "internationalizationEnabled": true,
-  "supportedLocales": ["en", "ar"],
+  "supportedLocales": [
+    "en",
+    "ar"
+  ],
   "defaultLocale": "en",
   "clients": [
     {
@@ -15,13 +18,21 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:3200/*", "http://localhost:3201/*"],
-      "webOrigins": ["+"],
-      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:3200/*##http://localhost:3201/*" }
+      "redirectUris": [
+        "http://localhost:3200/*",
+        "http://localhost:3201/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3200/*##http://localhost:3201/*"
+      }
     },
     {
       "clientId": "ischool-dev",
-      "name": "DEV ONLY: password grant for tests — never import into prod",
+      "name": "DEV ONLY: password grant for tests \u2014 never import into prod",
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true
@@ -36,7 +47,13 @@
       "firstName": "Demo",
       "lastName": "Admin",
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "dev", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "00000000-0000-4000-8000-000000000002",
@@ -46,7 +63,17 @@
       "firstName": "Other",
       "lastName": "Teacher",
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "dev", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ]
     }
-  ]
+  ],
+  "loginTheme": "ischool",
+  "displayName": "iSchool",
+  "resetPasswordAllowed": true,
+  "rememberMe": true
 }

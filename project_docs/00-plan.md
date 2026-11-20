@@ -55,3 +55,5 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 - 2026-11-19: Auth = Keycloak realm `ischool` (single realm), API verifies JWT via JWKS. Login→tenant via `core.account.keycloak_sub` (security-definer `core.resolve_account`), so one login = one tenant for now. Per-school SSO later via Keycloak Organizations/IdP brokering.
 - 2026-11-19: API connects as non-superuser `ischool_app`; tenant scope via `withTenant()` → tx-local `app.tenant_id`. audit_log append-only for app role.
 - 2026-11-19: Migrations via `drizzle-kit generate/migrate`; `push` banned (drops policy USING → deny-all).
+- 2026-11-20: Web login = server-side OIDC auth code + PKCE (`packages/auth`), tokens in encrypted httpOnly cookie, refreshed in Next `proxy.ts`. Both apps share Keycloak SSO; logout revokes the KC session. Login UI = Keycloak theme `infra/keycloak/themes/ischool` (extends unstyled `base`, one CSS file → every KC page styled). Brand seed hue 36 (terracotta).
+- 2026-11-20: Next pinned ≥16.4.1 (16.4.6): 16.0.0–16.4.0 have critical RCE advisories (GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr).
