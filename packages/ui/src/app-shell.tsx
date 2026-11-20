@@ -53,7 +53,7 @@ async function Sidebar({ app, nav, user }: { app: App; nav: NavItem[]; user: She
         )}
 
         <div className="flex items-center gap-2.5 rounded-lg border border-line bg-surface p-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary-strong" aria-hidden>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary" aria-hidden>
             {initials(user.name)}
           </span>
           <div className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export async function AppShell({ app, nav, user, children }: { app: App; nav: Na
         {t("skip")}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh border-e border-line bg-sunken md:block">{sidebar}</aside>
+      <aside className="is-nav-scope sticky top-0 hidden h-dvh md:block">{sidebar}</aside>
 
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur md:hidden">
         <p className="font-semibold tracking-tight">
@@ -116,7 +116,7 @@ export async function AppShell({ app, nav, user, children }: { app: App; nav: Na
       <div
         id="app-nav"
         popover="auto"
-        className="fixed inset-y-0 start-0 m-0 h-dvh w-72 max-w-[85vw] border-e border-line bg-sunken text-ink backdrop:bg-black/40 md:hidden"
+        className="is-nav-scope fixed inset-y-0 start-0 m-0 h-dvh w-72 max-w-[85vw] border-0 backdrop:bg-black/40 md:hidden"
       >
         {sidebar}
       </div>

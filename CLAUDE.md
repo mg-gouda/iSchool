@@ -2,7 +2,7 @@
 
 Integrated SMS (School Management) + LMS, multi-tenant, AR/EN. Standalone repo: do not mix with other projects/repos (no borrowing their deps, memory, or sessions).
 
-- Plan + decisions log: `project_docs/00-plan.md`. Product context: `PRODUCT.md`. Visual system: `DESIGN.md` (tokens live in `packages/ui/src/theme.css`).
+- Plan + decisions log: `project_docs/00-plan.md`. Product context: `PRODUCT.md`. Visual system: `DESIGN.md` (brand 60/30/10: cream #F7F2EA / navy #1C2B5A / orange #FF7A1A) (tokens live in `packages/ui/src/theme.css`).
 - Layout: `apps/api` (NestJS modular monolith, Drizzle, Postgres RLS), `apps/sms` + `apps/lms` (Next 16), `packages/auth` (OIDC session), `packages/ui` (design system + i18n), `infra/keycloak` (realm + login theme).
 - Dev services run as plain `docker run` containers (compose plugin broken on this machine): `ischool-postgres` :5452, `ischool-keycloak` :8090. Ports 5432/6379 belong to other projects.
 - npm registry times out here → `npm_config_registry=https://registry.yarnpkg.com`.

@@ -3,18 +3,18 @@
 
 :root {
   color-scheme: dark;
-  --bg: oklch(0.13 0.008 36);
-  --ink: oklch(0.97 0.004 36);
-  --ink-muted: oklch(0.80 0.012 36);
+  --bg: oklch(0.12 0.014 268);
+  --ink: oklch(0.963 0.012 79.8); /* brand cream */
+  --ink-muted: oklch(0.8 0.03 268);
   --line: oklch(1 0 0 / 0.12);
   --line-strong: oklch(1 0 0 / 0.22);
-  --glass: oklch(0.20 0.012 36 / 0.42);
-  --field: oklch(0.08 0.006 36 / 0.45);
-  --primary: oklch(0.55 0.165 36);
-  --primary-hover: oklch(0.505 0.16 36);
-  --primary-active: oklch(0.47 0.15 36);
-  --ring: oklch(0.68 0.16 36 / 0.45);
-  --link: oklch(0.80 0.11 42);
+  --glass: oklch(0.2 0.03 268 / 0.42);
+  --field: oklch(0.08 0.012 268 / 0.45);
+  --primary: oklch(0.724 0.187 48.9); /* brand orange */
+  --primary-hover: oklch(0.705 0.195 47);
+  --primary-active: oklch(0.69 0.18 46);
+  --ring: oklch(0.724 0.187 48.9 / 0.5);
+  --link: oklch(0.8 0.13 55);
   --danger: oklch(0.78 0.14 25);
   --danger-bg: oklch(0.45 0.16 25 / 0.22);
   --ok-bg: oklch(0.55 0.12 150 / 0.2);
@@ -40,7 +40,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Abstract field: soft ember + umber masses (heavily blurred) under faint contour rings (lightly blurred). */
+/* Abstract field: orange ember + navy masses (heavily blurred) under faint contour rings (lightly blurred). */
 body::before,
 body::after {
   content: "";
@@ -51,10 +51,10 @@ body::after {
 }
 body::before {
   background:
-    radial-gradient(42vmax 34vmax at 10% 92%, oklch(0.48 0.16 36 / 0.75), transparent 70%),
-    radial-gradient(18vmax 16vmax at 58% 40%, oklch(0.45 0.15 36 / 0.42), transparent 70%),
-    radial-gradient(32vmax 28vmax at 92% 6%, oklch(0.34 0.06 60 / 0.6), transparent 70%),
-    radial-gradient(24vmax 20vmax at 74% 78%, oklch(0.30 0.08 20 / 0.55), transparent 70%);
+    radial-gradient(42vmax 34vmax at 10% 92%, oklch(0.55 0.17 49 / 0.7), transparent 70%),
+    radial-gradient(18vmax 16vmax at 58% 40%, oklch(0.5 0.16 49 / 0.4), transparent 70%),
+    radial-gradient(34vmax 30vmax at 92% 6%, oklch(0.36 0.1 268 / 0.75), transparent 70%),
+    radial-gradient(24vmax 20vmax at 74% 80%, oklch(0.3 0.09 268 / 0.6), transparent 70%);
   filter: blur(40px);
 }
 body::after {
@@ -91,7 +91,7 @@ body::after {
   letter-spacing: -0.01em;
   color: var(--ink);
 }
-.is-mark { color: var(--link); }
+.is-mark { color: var(--primary); }
 
 /* Card */
 .is-card {
@@ -107,7 +107,7 @@ body::after {
   backdrop-filter: blur(18px) saturate(150%);
 }
 @supports not (backdrop-filter: blur(1px)) {
-  .is-card { background: oklch(0.19 0.01 36 / 0.94); }
+  .is-card { background: oklch(0.19 0.03 268 / 0.94); }
 }
 
 .is-card-head { margin-block-end: 16px; }
@@ -148,7 +148,7 @@ body::after {
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: oklch(0.17 0.01 36);
+  background: oklch(0.17 0.025 268);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 30px -12px oklch(0 0 0 / 0.8);
@@ -188,7 +188,7 @@ textarea.is-input { height: auto; min-height: 76px; padding-block: 8px; }
 /* Chrome autofill would otherwise paint the field pale yellow on the dark glass. */
 .is-input:-webkit-autofill {
   -webkit-text-fill-color: var(--ink);
-  -webkit-box-shadow: 0 0 0 40px oklch(0.16 0.01 36) inset;
+  -webkit-box-shadow: 0 0 0 40px oklch(0.16 0.025 268) inset;
   caret-color: var(--ink);
 }
 
@@ -250,7 +250,7 @@ a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-ra
 .is-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
 .is-btn:disabled, .is-btn[aria-disabled="true"] { opacity: 0.55; cursor: progress; transform: none; }
 .is-btn-block { width: 100%; }
-.is-btn-primary { background: var(--primary); color: oklch(1 0 0); }
+.is-btn-primary { background: var(--primary); color: oklch(0.304 0.087 267.7); /* navy: white on orange is 2.6:1 */ }
 .is-btn-primary:hover { background: var(--primary-hover); }
 .is-btn-primary:active { background: var(--primary-active); }
 .is-btn-ghost { background: oklch(1 0 0 / 0.04); border-color: var(--line); color: var(--ink); }

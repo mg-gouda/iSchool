@@ -1,50 +1,50 @@
-/* iSchool design tokens. OKLCH; brand hue 36 (terracotta). Light by default, dark follows the OS.
-   Import after `tailwindcss`; utilities: bg-bg, bg-surface, bg-sunken, text-ink, text-ink-muted, border-line, bg-primary… */
+/* iSchool design tokens (OKLCH). Brand 60/30/10: cream #F7F2EA (surfaces) · navy #1C2B5A (sidebar + text) · orange #FF7A1A (actions only).
+   Light by default, dark follows the OS. Import after `tailwindcss`; utilities: bg-bg, bg-surface, text-ink, bg-primary… */
 
 :root {
-  --is-bg: oklch(1 0 0);
-  --is-surface: oklch(1 0 0);
-  --is-sunken: oklch(0.973 0.004 36);
-  --is-ink: oklch(0.23 0.012 36);
-  --is-ink-muted: oklch(0.47 0.014 36);
-  --is-line: oklch(0.915 0.006 36);
-  --is-line-strong: oklch(0.85 0.008 36);
-  --is-primary: oklch(0.53 0.165 36);
-  --is-primary-hover: oklch(0.485 0.155 36);
-  --is-primary-active: oklch(0.45 0.145 36);
-  --is-primary-soft: oklch(0.955 0.025 36);
-  --is-primary-strong: oklch(0.45 0.15 36);
-  --is-on-primary: oklch(1 0 0);
-  --is-ring: oklch(0.6 0.16 36 / 0.35);
-  --is-danger: oklch(0.53 0.19 25);
-  --is-danger-solid: oklch(0.53 0.19 25);
-  --is-danger-solid-hover: oklch(0.48 0.18 25);
-  --is-danger-soft: oklch(0.96 0.025 25);
-  --is-success: oklch(0.5 0.12 150);
-  --is-success-soft: oklch(0.96 0.03 150);
-  --is-warning: oklch(0.55 0.13 75);
-  --is-warning-soft: oklch(0.965 0.04 85);
+  --is-bg: oklch(0.963 0.012 79.8); /* #F7F2EA */
+  --is-surface: oklch(0.99 0.005 80);
+  --is-sunken: oklch(0.935 0.014 80);
+  --is-ink: oklch(0.304 0.087 267.7); /* #1C2B5A */
+  --is-ink-muted: oklch(0.47 0.05 267);
+  --is-line: oklch(0.9 0.015 80);
+  --is-line-strong: oklch(0.82 0.02 80);
+  --is-primary: oklch(0.724 0.187 48.9); /* #FF7A1A */
+  --is-primary-hover: oklch(0.705 0.195 47);
+  --is-primary-active: oklch(0.69 0.18 46); /* pressed = less chroma, same lightness: navy text must stay ≥4.5:1 */
+  --is-primary-soft: oklch(0.93 0.045 60);
+  --is-primary-strong: oklch(0.52 0.15 45); /* orange as text on cream */
+  --is-on-primary: oklch(0.304 0.087 267.7); /* navy: white on #FF7A1A is only 2.6:1 */
+  --is-ring: oklch(0.6 0.17 46); /* solid: focus indicator needs 3:1 on cream */
+  --is-nav: oklch(0.304 0.087 267.7);
+  --is-danger: oklch(0.52 0.19 25);
+  --is-danger-solid: oklch(0.52 0.19 25);
+  --is-danger-solid-hover: oklch(0.47 0.18 25);
+  --is-on-danger: oklch(1 0 0);
+  --is-danger-soft: oklch(0.94 0.03 25);
+  --is-success: oklch(0.48 0.12 150);
+  --is-success-soft: oklch(0.94 0.035 150);
+  --is-warning: oklch(0.53 0.12 75);
+  --is-warning-soft: oklch(0.94 0.05 85);
   --is-font: var(--font-plex), system-ui, "Segoe UI", Tahoma, sans-serif;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --is-bg: oklch(0.165 0.006 36);
-    --is-surface: oklch(0.195 0.007 36);
-    --is-sunken: oklch(0.14 0.006 36);
-    --is-ink: oklch(0.955 0.004 36);
-    --is-ink-muted: oklch(0.73 0.012 36);
+    --is-bg: oklch(0.17 0.03 268);
+    --is-surface: oklch(0.205 0.035 268);
+    --is-sunken: oklch(0.145 0.028 268);
+    --is-ink: oklch(0.963 0.012 79.8);
+    --is-ink-muted: oklch(0.76 0.03 268);
     --is-line: oklch(1 0 0 / 0.09);
     --is-line-strong: oklch(1 0 0 / 0.16);
-    --is-primary: oklch(0.55 0.165 36);
-    --is-primary-hover: oklch(0.505 0.16 36);
-    --is-primary-active: oklch(0.47 0.15 36);
-    --is-primary-soft: oklch(0.55 0.165 36 / 0.16);
-    --is-primary-strong: oklch(0.8 0.11 40);
-    --is-ring: oklch(0.65 0.16 36 / 0.45);
-    --is-danger: oklch(0.64 0.18 25);
-    --is-danger-solid: oklch(0.54 0.19 25);
+    --is-primary-soft: oklch(0.724 0.187 48.9 / 0.16);
+    --is-primary-strong: oklch(0.8 0.13 55);
+    --is-ring: oklch(0.724 0.187 48.9);
+    --is-nav: oklch(0.13 0.028 268);
+    --is-danger: oklch(0.7 0.16 25);
+    --is-danger-solid: oklch(0.55 0.19 25);
     --is-danger-solid-hover: oklch(0.5 0.18 25);
     --is-danger-soft: oklch(0.6 0.19 25 / 0.15);
     --is-success: oklch(0.75 0.13 150);
@@ -53,6 +53,22 @@
     --is-warning-soft: oklch(0.7 0.13 80 / 0.14);
     color-scheme: dark;
   }
+}
+
+/* Navy sidebar: re-maps neutral roles to light-on-navy, so every component inside adapts without variants. */
+.is-nav-scope {
+  --is-ink: oklch(0.963 0.012 79.8);
+  --is-ink-muted: oklch(0.8 0.03 268);
+  --is-surface: oklch(1 0 0 / 0.07);
+  --is-sunken: oklch(1 0 0 / 0.08);
+  --is-line: oklch(1 0 0 / 0.12);
+  --is-line-strong: oklch(1 0 0 / 0.2);
+  --is-primary-soft: oklch(1 0 0 / 0.1);
+  --is-primary-strong: oklch(0.724 0.187 48.9);
+  --is-ring: oklch(0.724 0.187 48.9);
+  background: var(--is-nav);
+  color: var(--is-ink);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -73,6 +89,8 @@
   --color-danger: var(--is-danger);
   --color-danger-solid: var(--is-danger-solid);
   --color-danger-solid-hover: var(--is-danger-solid-hover);
+  --color-on-danger: var(--is-on-danger);
+  --color-nav: var(--is-nav);
   --color-danger-soft: var(--is-danger-soft);
   --color-success: var(--is-success);
   --color-success-soft: var(--is-success-soft);

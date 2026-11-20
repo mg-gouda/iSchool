@@ -2,27 +2,30 @@
 name: iSchool
 description: Calm, trusted, precise school platform (SMS + LMS), Arabic/English
 colors:
-  bg: "oklch(1 0 0)"
-  surface: "oklch(1 0 0)"
-  sunken: "oklch(0.973 0.004 36)"
-  ink: "oklch(0.23 0.012 36)"
-  ink-muted: "oklch(0.47 0.014 36)"
-  line: "oklch(0.915 0.006 36)"
-  line-strong: "oklch(0.85 0.008 36)"
-  primary: "oklch(0.53 0.165 36)"
-  primary-hover: "oklch(0.485 0.155 36)"
-  primary-active: "oklch(0.45 0.145 36)"
-  primary-soft: "oklch(0.955 0.025 36)"
-  primary-strong: "oklch(0.45 0.15 36)"
-  on-primary: "oklch(1 0 0)"
-  danger: "oklch(0.53 0.19 25)"
-  danger-solid: "oklch(0.53 0.19 25)"
-  danger-soft: "oklch(0.96 0.025 25)"
-  success: "oklch(0.5 0.12 150)"
-  success-soft: "oklch(0.96 0.03 150)"
-  warning: "oklch(0.55 0.13 75)"
-  warning-soft: "oklch(0.965 0.04 85)"
-  login-bg: "oklch(0.13 0.008 36)"
+  bg: "#F7F2EA"
+  surface: "oklch(0.99 0.005 80)"
+  sunken: "oklch(0.935 0.014 80)"
+  ink: "#1C2B5A"
+  ink-muted: "oklch(0.47 0.05 267)"
+  line: "oklch(0.9 0.015 80)"
+  line-strong: "oklch(0.82 0.02 80)"
+  nav: "#1C2B5A"
+  primary: "#FF7A1A"
+  primary-hover: "oklch(0.705 0.195 47)"
+  primary-active: "oklch(0.69 0.18 46)"
+  primary-soft: "oklch(0.93 0.045 60)"
+  primary-strong: "oklch(0.52 0.15 45)"
+  on-primary: "#1C2B5A"
+  ring: "oklch(0.6 0.17 46)"
+  danger: "oklch(0.52 0.19 25)"
+  danger-solid: "oklch(0.52 0.19 25)"
+  on-danger: "#FFFFFF"
+  danger-soft: "oklch(0.94 0.03 25)"
+  success: "oklch(0.48 0.12 150)"
+  success-soft: "oklch(0.94 0.035 150)"
+  warning: "oklch(0.53 0.12 75)"
+  warning-soft: "oklch(0.94 0.05 85)"
+  login-bg: "oklch(0.12 0.014 268)"
 typography:
   title:
     fontFamily: "IBM Plex Sans Arabic, system-ui, sans-serif"
@@ -77,7 +80,7 @@ components:
     height: "36px"
   button-danger:
     backgroundColor: "{colors.danger-solid}"
-    textColor: "{colors.on-primary}"
+    textColor: "{colors.on-danger}"
     rounded: "{rounded.md}"
     height: "36px"
   input:
@@ -87,12 +90,12 @@ components:
     height: "36px"
     padding: "0 12px"
   nav-item-active:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.primary-strong}"
+    backgroundColor: "rgba(255,255,255,0.10)"
+    textColor: "{colors.bg}"
     rounded: "{rounded.md}"
     height: "36px"
   sidebar:
-    backgroundColor: "{colors.sunken}"
+    backgroundColor: "{colors.nav}"
     width: "240px"
 ---
 
@@ -100,23 +103,29 @@ components:
 
 ## Overview
 
-iSchool runs a school (SMS) and teaches in it (LMS). Users are registrars and accountants at a desk all day, teachers between periods, parents on phones in the evening, in Arabic and English. The interface is **calm, trusted, precise**: a quiet white work surface, one terracotta accent (hue 36) for actions and current location, dense information with clear hierarchy. Light by default because most use is daytime office and classroom light; dark follows the OS.
+iSchool runs a school (SMS) and teaches in it (LMS). Users are registrars and accountants at a desk all day, teachers between periods, parents on phones in the evening, in Arabic and English. The interface is **calm, trusted, precise**. Brand palette, applied 60/30/10:
+- **Cream #F7F2EA (60%)**: page and work surfaces.
+- **Navy #1C2B5A (30%)**: sidebar and all text and headings.
+- **Orange #FF7A1A (10%)**: actions, the current-location marker, focus, and the wordmark "i".
+
+Light by default because most use is in daytime office and classroom light. Dark follows the OS, derived from the same navy and orange.
 
 Two registers live here:
-- **App (product):** solid surfaces, Restrained color strategy (accent ≤10% of any screen), no decoration.
-- **Login (Keycloak theme, `infra/keycloak/themes/ischool`):** the one brand moment. Always dark: a compact 320px glass card over a black field of blurred ember glows and faint contour rings. Glass is used nowhere else.
+- **App (product):** solid surfaces, 60/30/10 split held per screen (orange stays ≤10%), no decoration.
+- **Login (Keycloak theme, `infra/keycloak/themes/ischool`):** the one brand moment. Always dark: a compact 320px glass card over a black field of blurred orange-ember and navy glows with faint contour rings; orange sign-in button with navy text. Glass is used nowhere else.
 
-Layout: sidebar 240px (`sunken`) + content max 64rem, 40px desktop / 16px mobile gutters. Mobile: top bar and the same sidebar in a native popover drawer. Everything uses logical properties (`start`/`end`, `ms`/`me`) so RTL is a mirror, not a fork.
+Layout: navy sidebar 240px + content max 64rem, 40px desktop / 16px mobile gutters. Mobile: top bar and the same sidebar in a native popover drawer. Everything uses logical properties (`start`/`end`, `ms`/`me`) so RTL is a mirror, not a fork.
 
 ## Colors
 
-- **Neutrals** are tinted 0.004–0.014 chroma toward the brand hue, so warmth comes from the accent, not a cream background. `bg` is pure white.
-- **primary** (terracotta) is for primary actions, the active nav item, focus rings, and the "i" in the wordmark. Never on inactive states or decoration.
-- **primary-soft / primary-strong** pair for selected/current states (text on soft ≥ 6.9:1).
-- **danger** is text/border; **danger-solid** is button fill. They differ in dark mode, where a red light enough for text is too light under white button text.
-- Semantic soft tints (`danger-soft`, `success-soft`, `warning-soft`) back status messages; status always pairs color with an icon or text.
-- Dark theme: same roles, `bg` oklch(0.165 0.006 36). Translucent `line`/`primary-soft` composite over the surface.
-- All text pairs meet WCAG 2.2 AA in both themes. `pnpm check:contrast` enforces it.
+- **Cream field (60%):** `bg` #F7F2EA. Cards and inputs lift to `surface`, hovers and disabled states sink to `sunken`. Neutrals are tinted toward cream (hue 80).
+- **Navy (30%):** the sidebar (`nav`) plus all `ink` text. `ink-muted` is a desaturated navy (≥6.8:1 on cream).
+- **Orange (10%):** `primary` #FF7A1A fills primary buttons, the avatar and the current nav icon. White on #FF7A1A is only 2.6:1, so **text on orange is navy** (`on-primary`). Hover and pressed shift chroma, not lightness, so navy text stays ≥4.5:1. As text on cream, orange must be `primary-strong` (deep orange); the raw #FF7A1A is a fill only.
+- **Focus `ring`** is a solid deep orange (≥3:1 on cream), not a translucent glow.
+- **Sidebar scope** (`.is-nav-scope`): inside the navy sidebar, neutral roles remap to cream-on-navy, so components need no variants. The current item keeps a cream label; only its icon is orange, because orange text on the tinted navy is under 4.5:1.
+- **danger** is for text and borders; **danger-solid** + `on-danger` (white) is for button fill. Status always pairs color with an icon or text.
+- Dark theme: navy-black `bg` oklch(0.17 0.03 268), cream ink, the same orange.
+- `pnpm check:contrast` checks 48 pairs (light, dark, and the sidebar in each) and fails the build below AA.
 
 ## Typography
 
@@ -139,7 +148,8 @@ A live reference is at `/design` in the SMS app (dev only).
 
 ## Do's and Don'ts
 
-- Do keep one accent. A second hue needs a semantic reason (status), never variety.
+- Do hold 60/30/10: cream field, navy structure and text, orange only where the eye should go next. A fourth hue needs a semantic reason (status).
+- Don't put white text on orange or orange text on cream; use navy on orange and `primary-strong` for orange text.
 - Do write empty states that teach the next step, in both languages.
 - Do test every screen mirrored in Arabic and with longer Arabic strings.
 - Do mirror directional icons (`rtl:-scale-x-100`). Don't mirror non-directional ones.
