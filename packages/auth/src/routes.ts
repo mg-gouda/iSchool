@@ -21,6 +21,8 @@ export async function login(req: NextRequest) {
     code_challenge: sha256(flow.verifier),
     code_challenge_method: "S256",
     state: flow.state,
+    // Keycloak login page opens in the app's current language (cookie set by @ischool/ui locale switch).
+    ui_locales: req.cookies.get("NEXT_LOCALE")?.value ?? "",
   }).toString()
   const res = NextResponse.redirect(url)
   res.cookies.set(FLOW_COOKIE, await seal(flow, 600), cookieOptions(600))

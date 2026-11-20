@@ -20,4 +20,5 @@ Schema change → edit `apps/api/src/db/schema/*.ts` → `db:generate --name <x>
 | api | 4000 (`/v1/health`) |
 | sms | 3200 |
 | lms | 3201 |
+| sms `/design` | dev-only design system reference |
 | keycloak | 8090 (admin/admin; login theme mounted from infra/keycloak/themes) |

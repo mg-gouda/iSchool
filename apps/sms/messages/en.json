@@ -1,0 +1,8 @@
+{
+  "nav": { "overview": "Overview" },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "emptyTitle": "No students yet",
+    "emptyBody": "Student records will live here. You'll be able to add students one by one or import them from a spreadsheet."
+  }
+}

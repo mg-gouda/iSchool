@@ -1,0 +1,19 @@
+{
+  "shell": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "nav": "Main",
+    "language": "Language",
+    "signOut": "Sign out",
+    "openOther": "Open {app}",
+    "apps": { "sms": "School Management", "lms": "Learning" }
+  },
+  "roles": {
+    "tenant_admin": "Group admin",
+    "school_admin": "School admin",
+    "staff": "Staff",
+    "teacher": "Teacher",
+    "student": "Student",
+    "guardian": "Guardian"
+  }
+}

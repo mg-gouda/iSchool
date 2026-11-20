@@ -12,3 +12,4 @@ next-env.d.ts
 .DS_Store
 .claude/worktrees/
 apps/*/AGENTS.md
+tools/.screens/

@@ -1,0 +1,8 @@
+{
+  "nav": { "overview": "Overview" },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "emptyTitle": "No courses yet",
+    "emptyBody": "Courses are created automatically when classes are set up in School Management, with students already enrolled."
+  }
+}
