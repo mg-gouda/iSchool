@@ -3,9 +3,11 @@ import { APP_GUARD } from "@nestjs/core"
 import { AuthGuard } from "./auth/auth.guard"
 import { HealthController } from "./health/health.controller"
 import { MeController } from "./me/me.controller"
+import { OutboxService } from "./outbox/outbox"
 
 @Module({
   controllers: [HealthController, MeController],
-  providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
+  providers: [{ provide: APP_GUARD, useClass: AuthGuard }, OutboxService],
+  exports: [OutboxService],
 })
 export class AppModule {}

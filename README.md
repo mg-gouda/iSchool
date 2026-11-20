@@ -10,7 +10,7 @@ pnpm --filter @ischool/api db:migrate   # schema (versioned, apps/api/drizzle/)
 pnpm --filter @ischool/api db:setup     # app role + RLS helpers
 pnpm --filter @ischool/api db:seed      # DEV ONLY: 2 tenants, logins admin@demo.school / teacher@other.school, pw "dev"
 pnpm dev
-pnpm --filter @ischool/api test        # RLS + auth e2e (needs API + Keycloak up)
+pnpm --filter @ischool/api test        # RLS, auth, audit, outbox (needs API + Keycloak up)
 ```
 
 Schema change → edit `apps/api/src/db/schema/*.ts` → `db:generate --name <x>` → `db:migrate`. Never `drizzle-kit push`: it drops RLS policy expressions (deny-all).

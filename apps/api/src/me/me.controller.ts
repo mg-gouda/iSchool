@@ -8,7 +8,7 @@ import { person } from "../db/schema/core"
 export class MeController {
   @Get()
   async me(@CurrentAuth() auth: Auth) {
-    const [me] = await withTenant(auth.tenantId, (tx) => tx.select().from(person).where(eq(person.id, auth.personId)))
+    const [me] = await withTenant(auth, (tx) => tx.select().from(person).where(eq(person.id, auth.personId)))
     return { tenantId: auth.tenantId, person: me, roles: auth.roles }
   }
 }

@@ -31,7 +31,7 @@ export class AuthGuard implements CanActivate {
     const [account] = await db.execute<{ tenant_id: string; person_id: string }>(sql`select * from core.resolve_account(${payload.sub})`)
     if (!account) throw new ForbiddenException("No iSchool account for this login")
 
-    const roles = await withTenant(account.tenant_id, (tx) =>
+    const roles = await withTenant({ tenantId: account.tenant_id, personId: account.person_id }, (tx) =>
       tx.select({ role: roleAssignment.role, schoolId: roleAssignment.schoolId }).from(roleAssignment).where(eq(roleAssignment.personId, account.person_id)),
     )
     req.auth = { sub: payload.sub, tenantId: account.tenant_id, personId: account.person_id, roles } as Auth

@@ -149,12 +149,16 @@ export const auditLog = core.table("audit_log", {
   at: createdAt(),
 }, (t) => [index().on(t.tenantId, t.entity, t.entityId), tenantRls("audit_log")])
 
-// Cross-module integration (section.created → lms course, grade.posted → sms gradebook). Written in same tx as the change.
+// Cross-module integration (section.created → lms course, grade.posted → sms gradebook). Written in same tx as the change via emit().
+// Delivery is at-least-once: handlers must be idempotent.
 export const outbox = core.table("outbox", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   tenantId: tenantId(),
   topic: text("topic").notNull(),
   payload: jsonb("payload").notNull(),
   createdAt: createdAt(),
+  availableAt: timestamp("available_at", { withTimezone: true }).notNull().defaultNow(),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
   processedAt: timestamp("processed_at", { withTimezone: true }),
-}, (t) => [index().on(t.processedAt, t.id)])
+}, (t) => [index("outbox_pending_idx").on(t.topic, t.availableAt).where(sql`processed_at is null`)])
