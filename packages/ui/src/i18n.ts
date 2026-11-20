@@ -27,5 +27,12 @@ export async function resolveLocale(): Promise<Locale> {
 export const createRequestConfig = (app: Record<Locale, Record<string, unknown>>) =>
   getRequestConfig(async () => {
     const locale = await resolveLocale()
-    return { locale, messages: { ...shared[locale], ...app[locale] } }
+    return {
+      locale,
+      messages: { ...shared[locale], ...app[locale] },
+      // ponytail: one zone until schools carry their own.
+      timeZone: "Africa/Cairo",
+      // Latin digits in both languages (matches typed input and IDs). Open Q in plan: Arabic-Indic for ar?
+      formats: { dateTime: { date: { dateStyle: "medium", numberingSystem: "latn" } }, number: { plain: { numberingSystem: "latn" } } },
+    }
   })

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { after, test } from "node:test"
 import postgres from "postgres"
+import { token } from "./helpers.mjs"
 
 const DEMO = "10000000-0000-4000-8000-000000000001"
 const OTHER = "10000000-0000-4000-8000-000000000002"
@@ -34,14 +35,6 @@ test("audit_log is append-only for app role", async () => {
   await assert.rejects(asTenant(DEMO, (tx) => tx`delete from core.audit_log`), /permission denied/)
 })
 
-const token = async (username) => {
-  const res = await fetch(`${process.env.KEYCLOAK_URL}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/token`, {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "password", client_id: "ischool-dev", username, password: "dev" }),
-  })
-  assert.equal(res.status, 200, await res.clone().text())
-  return (await res.json()).access_token
-}
 const me = (t) => fetch(`${api}/me`, { headers: t ? { authorization: `Bearer ${t}` } : {} })
 
 test("API: /me without token → 401, health is public", async () => {

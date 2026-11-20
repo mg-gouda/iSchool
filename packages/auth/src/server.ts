@@ -2,12 +2,28 @@
 import { cookies } from "next/headers"
 import { SESSION_COOKIE, unseal, type Session } from "./session"
 
-export async function api<T>(path: string): Promise<T> {
+async function authHeader(): Promise<Record<string, string>> {
   const session = await unseal<Session>((await cookies()).get(SESSION_COOKIE)?.value)
-  const res = await fetch(`${process.env.API_URL}/v1${path}`, {
-    headers: session ? { authorization: `Bearer ${session.at}` } : {},
-    cache: "no-store",
-  })
+  return session ? { authorization: `Bearer ${session.at}` } : {}
+}
+
+// Reads: throw on failure (error boundary handles it).
+export async function api<T>(path: string): Promise<T> {
+  const res = await fetch(`${process.env.API_URL}/v1${path}`, { headers: await authHeader(), cache: "no-store" })
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
   return res.json() as Promise<T>
+}
+
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; message: string }
+
+// Writes: failures come back as data so forms can show them.
+export async function apiSend<T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
+  const res = await fetch(`${process.env.API_URL}/v1${path}`, {
+    method,
+    headers: { ...(await authHeader()), "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  })
+  const json = await res.json().catch(() => null)
+  return res.ok ? { ok: true, data: json as T } : { ok: false, status: res.status, message: json?.message ?? res.statusText }
 }

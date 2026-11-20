@@ -1,6 +1,14 @@
 import type { InputHTMLAttributes } from "react"
 import { cn } from "./cn"
 
+// Shared by Field and Select so every control looks and behaves the same.
+export const controlClass = cn(
+  "h-9 rounded-lg border border-line-strong bg-surface px-3 text-sm placeholder:text-ink-muted",
+  "transition-[border-color,box-shadow] duration-150 ease-out-quart hover:border-ink-muted",
+  "focus:border-primary focus:outline-none focus:ring-3 focus:ring-ring",
+  "aria-invalid:border-danger aria-invalid:focus:ring-danger/25 disabled:bg-sunken disabled:text-ink-muted",
+)
+
 type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; name: string; hint?: string; error?: string }
 
 // Label + input + hint/error wired for screen readers. id defaults to name.
@@ -16,12 +24,7 @@ export function Field({ label, name, hint, error, className, id = name, ...input
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={cn(
-          "h-9 rounded-lg border border-line-strong bg-surface px-3 text-sm placeholder:text-ink-muted",
-          "transition-[border-color,box-shadow] duration-150 ease-out-quart hover:border-ink-muted",
-          "focus:border-primary focus:outline-none focus:ring-3 focus:ring-ring",
-          "aria-invalid:border-danger aria-invalid:focus:ring-danger/25 disabled:bg-sunken disabled:text-ink-muted",
-        )}
+        className={controlClass}
         {...input}
       />
       {hint && (

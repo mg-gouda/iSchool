@@ -3,17 +3,17 @@ import { AppShell, PageHeader } from "@ischool/ui/app-shell"
 import { Button } from "@ischool/ui/button"
 import { EmptyState } from "@ischool/ui/empty-state"
 import { Field } from "@ischool/ui/field"
-import { Inbox, LayoutGrid, Palette, Plus } from "lucide-react"
+import { Inbox, Palette, Plus } from "lucide-react"
 import { notFound } from "next/navigation"
-import { currentUser } from "../shell"
+import { currentUser, smsNav } from "../shell"
 
 const swatches = ["bg", "surface", "sunken", "ink", "ink-muted", "line", "line-strong", "primary", "primary-soft", "primary-strong", "danger", "danger-soft", "success", "success-soft", "warning", "warning-soft"]
 
 export default async function Design() {
   if (process.env.NODE_ENV === "production") notFound()
-  const user = await currentUser()
+  const [user, nav] = await Promise.all([currentUser(), smsNav()])
   return (
-    <AppShell app="sms" user={user} nav={[{ href: "/", label: "Overview", icon: <LayoutGrid /> }, { href: "/design", label: "Design", icon: <Palette /> }]}>
+    <AppShell app="sms" user={user} nav={[...nav, { href: "/design", label: "Design", icon: <Palette /> }]}>
       <PageHeader title="Design system" description="@ischool/ui tokens and components" actions={<Button><Plus className="size-4" />Primary action</Button>} />
 
       <section className="mb-10">

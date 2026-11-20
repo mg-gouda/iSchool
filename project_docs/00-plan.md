@@ -37,7 +37,7 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 | # | Phase | Scope |
 |---|---|---|
 | P0 | Foundation | monorepo, tenancy+RLS, Keycloak SSO/RBAC, audit, outbox, i18n/RTL, design system, CI. Login = compact glass form on black abstract blurred bg. |
-| P1 | SIS core | academic structure CRUD, students/guardians/staff, enrollment, CSV import |
+| P1 | SIS core | P1a academic setup ✅ · P1b students + guardians · P1c class rosters · P1d CSV import · P1e staff logins (Keycloak provisioning) |
 | P2 | Daily ops | timetable, attendance, comms |
 | P3 | LMS core | auto-provisioned courses, content, assignments, quizzes, grading |
 | P4 | Assessment loop | unified gradebook, report cards, transcripts |
@@ -62,3 +62,5 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 - 2026-11-20: Design system `@ischool/ui`: OKLCH tokens (light default, dark via OS), IBM Plex Sans Arabic single family, Button/Field/EmptyState/AppShell. Login stays the only glass/dark-always surface. All token text pairs AA (`pnpm check:contrast`).
 - 2026-11-20: i18n = next-intl, locale in `NEXT_LOCALE` cookie (no URL prefix: all pages authed), shared by SMS+LMS, passed to Keycloak as `ui_locales`. Default from Accept-Language, fallback en. Open Q: Arabic UI digits — Latin vs Arabic-Indic (no numbers shown yet).
 - 2026-11-20: Brand palette from owner, 60/30/10: cream #F7F2EA / navy #1C2B5A / orange #FF7A1A. Navy text on orange buttons (white is 2.6:1). Dark mode and login theme re-derived from navy + orange.
+- 2026-11-20: P1a academic setup: `/v1/schools` (+ `/:id/structure`, `/years`, `/grade-levels`, `/subjects`, `/sections`). Zod validation (400 + issues), Postgres constraint errors → 409/400 via global filter. School scope: tenant_admin all, school_admin own school. `section.created` emitted for LMS (P3 consumer). SMS `/setup` page, forms keep input on error. Dates use Latin digits (`numberingSystem: latn`) pending owner answer.
+- 2026-11-20: API test files run sequentially with one login per user: parallel logins tripped Keycloak brute-force lockout.

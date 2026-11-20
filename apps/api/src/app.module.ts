@@ -4,9 +4,10 @@ import { AuthGuard } from "./auth/auth.guard"
 import { HealthController } from "./health/health.controller"
 import { MeController } from "./me/me.controller"
 import { OutboxService } from "./outbox/outbox"
+import { AcademicController } from "./sms/academic.controller"
 
 @Module({
-  controllers: [HealthController, MeController],
+  controllers: [HealthController, MeController, AcademicController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }, OutboxService],
   exports: [OutboxService],
 })

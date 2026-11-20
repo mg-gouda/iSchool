@@ -10,7 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:setup": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/setup.sql",
     "db:seed": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/seed-dev.sql",
-    "test": "nest build && node --env-file-if-exists=../../.env --test test/*.test.mjs",
+    "test": "nest build && node --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.mjs",
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
@@ -21,7 +21,8 @@
     "jose": "6.2.18",
     "postgres": "4.1.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@nestjs/cli": "12.0.13",

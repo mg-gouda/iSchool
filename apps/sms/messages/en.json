@@ -1,8 +1,75 @@
 {
-  "nav": { "overview": "Overview" },
+  "nav": {
+    "overview": "Overview",
+    "setup": "Setup"
+  },
   "home": {
     "welcome": "Welcome, {name}",
     "emptyTitle": "No students yet",
     "emptyBody": "Student records will live here. You'll be able to add students one by one or import them from a spreadsheet."
+  },
+  "setup": {
+    "title": "Academic setup",
+    "noSchools": "No schools yet",
+    "noSchoolsBody": "Schools are added by your group administrator. Once one exists, you'll set up its years, grades, subjects and classes here.",
+    "curriculum": {
+      "national": "Egyptian national",
+      "igcse": "IGCSE",
+      "american": "American"
+    },
+    "years": {
+      "title": "Academic years",
+      "hint": "Years and their terms drive timetables, attendance and report cards.",
+      "empty": "No academic years yet.",
+      "add": "Add academic year",
+      "name": "Name",
+      "namePh": "2026–27",
+      "starts": "Starts",
+      "ends": "Ends",
+      "dates": "Dates",
+      "terms": "Terms",
+      "termsOptional": "Terms (optional, up to 3)",
+      "termName": "Term {n}",
+      "termPh": "Term {n}",
+      "submit": "Save year"
+    },
+    "grades": {
+      "title": "Grade levels",
+      "hint": "The grades this school teaches, in order.",
+      "empty": "No grade levels yet.",
+      "add": "Add grade level",
+      "name": "Name",
+      "namePh": "Grade 1",
+      "order": "Order",
+      "orderHint": "Position in the list. KG1 = -1, KG2 = 0, Grade 1 = 1.",
+      "submit": "Save grade"
+    },
+    "subjects": {
+      "title": "Subjects",
+      "hint": "Each subject class becomes a course in Learning automatically, with its students enrolled.",
+      "empty": "No subjects yet.",
+      "add": "Add subject",
+      "code": "Code",
+      "codePh": "MATH",
+      "name": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "submit": "Save subject"
+    },
+    "classes": {
+      "title": "Classes",
+      "hint": "A class is a group of students in one grade, either for one subject or as a homeroom.",
+      "needYear": "Add an academic year first, then create its classes.",
+      "needGrade": "Add grade levels first, then create classes for them.",
+      "empty": "No classes in {year} yet.",
+      "add": "Add class",
+      "grade": "Grade",
+      "subject": "Subject",
+      "homeroom": "Homeroom (no subject)",
+      "homeroomShort": "Homeroom",
+      "name": "Class name",
+      "namePh": "5A",
+      "yearNote": "The class is added to {year}.",
+      "submit": "Save class"
+    }
   }
 }

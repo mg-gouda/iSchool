@@ -6,7 +6,10 @@
     "language": "Language",
     "signOut": "Sign out",
     "openOther": "Open {app}",
-    "apps": { "sms": "School Management", "lms": "Learning" }
+    "apps": {
+      "sms": "School Management",
+      "lms": "Learning"
+    }
   },
   "roles": {
     "tenant_admin": "Group admin",
@@ -15,5 +18,11 @@
     "teacher": "Teacher",
     "student": "Student",
     "guardian": "Guardian"
+  },
+  "errors": {
+    "conflict": "That already exists. Use a different name or code.",
+    "forbidden": "You don't have permission to change this school.",
+    "invalid": "Please check the form: {detail}",
+    "failed": "Couldn't save. Try again."
   }
 }
