@@ -1,6 +1,6 @@
 // Academic structure (SMS is its source of truth): schools, years + terms, grade levels, subjects, sections.
 import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post } from "@nestjs/common"
-import { and, asc, eq, inArray } from "drizzle-orm"
+import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import { assertManageSchool, assertViewSchool, canViewSchool, CurrentAuth, Roles, type Auth } from "../auth/auth"
 import { endsAfterStart, isoDate, optionalText, parse, text } from "../common/validate"
@@ -47,7 +47,17 @@ export class AcademicController {
         yearIds.length ? tx.select().from(term).where(inArray(term.academicYearId, yearIds)).orderBy(asc(term.startsOn)) : [],
         tx.select().from(gradeLevel).where(eq(gradeLevel.schoolId, id)).orderBy(asc(gradeLevel.ordinal)),
         tx.select().from(subject).where(eq(subject.schoolId, id)).orderBy(asc(subject.code)),
-        yearIds.length ? tx.select().from(section).where(inArray(section.academicYearId, yearIds)).orderBy(asc(section.name)) : [],
+        yearIds.length
+          ? tx
+              .select({
+                ...getTableColumns(section),
+                // Qualified by hand: inside a subquery Drizzle renders ${section.id} as bare "id", which binds to e.id.
+                studentCount: sql<number>`(select count(*)::int from core.enrollment e where e.section_id = "section"."id" and e.role = 'student' and e.ends_on is null)`,
+              })
+              .from(section)
+              .where(inArray(section.academicYearId, yearIds))
+              .orderBy(asc(section.name))
+          : [],
       ])
       return {
         school: sch,

@@ -7,7 +7,7 @@ import { cn } from "@ischool/ui/cn"
 import { Select } from "@ischool/ui/select"
 import { ArrowLeft, Mail, Phone, Plus, X } from "lucide-react"
 import Link from "next/link"
-import { getFormatter, getTranslations } from "next-intl/server"
+import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { canEditStudents, currentUser, me, names, smsNav } from "../../shell"
 import { addGuardian, editStudent, removeGuardian } from "../actions"
@@ -19,6 +19,7 @@ type Detail = {
   person: Person
   guardians: { personId: string; fullName: string; fullNameAr: string | null; relation: "father" | "mother" | "guardian"; phone: string | null; email: string | null }[]
   siblings: { id: string; code: string; fullName: string; fullNameAr: string | null }[]
+  classes: { id: string; name: string; year: string; subjectCode: string | null; subjectName: string | null; subjectNameAr: string | null }[]
 }
 
 const Disclosure = ({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) => (
@@ -33,7 +34,9 @@ const Disclosure = ({ label, icon, children }: { label: string; icon?: ReactNode
 
 export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [t, format, user, nav, m, s] = await Promise.all([getTranslations("students"), getFormatter(), currentUser(), smsNav(), me(), api<Detail>(`/students/${id}`)])
+  const [t, tc, format, locale, user, nav, m, s] = await Promise.all([
+    getTranslations("students"), getTranslations("classes"), getFormatter(), getLocale(), currentUser(), smsNav(), me(), api<Detail>(`/students/${id}`),
+  ])
   const { gradeLevels } = await api<{ gradeLevels: { id: string; name: string }[] }>(`/schools/${s.schoolId}/structure`)
   const canEdit = canEditStudents(m.roles, s.schoolId)
   const n = await names(s.person.fullName, s.person.fullNameAr)
@@ -144,6 +147,26 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   <SubmitButton className="w-fit">{t("addGuardianSubmit")}</SubmitButton>
                 </ActionForm>
               </Disclosure>
+            )}
+          </section>
+
+          <section>
+            <h2 className="mb-3 text-base font-semibold">{t("classes")}</h2>
+            {s.classes.length ? (
+              <ul className="flex flex-col gap-1.5">
+                {s.classes.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/classes/${c.id}`} className="font-medium hover:underline">
+                      <bdi>{c.name}</bdi>
+                    </Link>{" "}
+                    <span className="text-ink-muted">
+                      · <bdi>{c.subjectName ? (locale === "ar" && c.subjectNameAr) || c.subjectName : tc("homeroom")}</bdi> · <bdi>{c.year}</bdi>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ink-muted">{t("noClasses")}</p>
             )}
           </section>
 

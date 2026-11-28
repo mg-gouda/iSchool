@@ -1,12 +1,12 @@
 // Students + guardians. A student is a core.person with an sms.student row for one school;
 // guardians are core.persons linked via core.guardian_link, shared across siblings.
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common"
-import { and, asc, count, eq, ilike, inArray, ne, or, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm"
 import { z } from "zod"
 import { assertEditStudents, assertViewSchool, CurrentAuth, type Auth } from "../auth/auth"
 import { blank, isoDate, likeEscape, optionalText, parse, phone, text } from "../common/validate"
 import { withTenant, type Tx } from "../db/client"
-import { guardianLink, person, roleAssignment } from "../db/schema/core"
+import { academicYear, enrollment, guardianLink, person, roleAssignment, section, subject } from "../db/schema/core"
 import { student } from "../db/schema/sms"
 import { emit } from "../outbox/outbox"
 import { assertGradeInSchool, schoolOr404 } from "./school"
@@ -154,7 +154,16 @@ export class StudentsController {
             .innerJoin(person, eq(person.id, student.personId))
             .where(and(inArray(guardianLink.guardianId, guardians.map((g) => g.personId)), ne(student.id, id)))
         : []
-      return { ...row.student, person: row.person, guardians, siblings }
+      // Current classes (open enrollments), newest year first.
+      const classes = await tx
+        .select({ id: section.id, name: section.name, year: academicYear.name, subjectCode: subject.code, subjectName: subject.name, subjectNameAr: subject.nameAr })
+        .from(enrollment)
+        .innerJoin(section, eq(section.id, enrollment.sectionId))
+        .innerJoin(academicYear, eq(academicYear.id, section.academicYearId))
+        .leftJoin(subject, eq(subject.id, section.subjectId))
+        .where(and(eq(enrollment.personId, row.person.id), isNull(enrollment.endsOn)))
+        .orderBy(desc(academicYear.startsOn), asc(subject.code))
+      return { ...row.student, person: row.person, guardians, siblings, classes }
     })
   }
 

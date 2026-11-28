@@ -2,7 +2,8 @@
   "nav": {
     "overview": "Overview",
     "setup": "Setup",
-    "students": "Students"
+    "students": "Students",
+    "classes": "Classes"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -141,6 +142,30 @@
       "email": "Email",
       "nationalId": "National ID"
     },
-    "secondGuardianShort": "Second guardian"
+    "secondGuardianShort": "Second guardian",
+    "classes": "Classes",
+    "noClasses": "Not in any class yet."
+  },
+  "classes": {
+    "title": "Classes",
+    "emptyTitle": "No classes yet",
+    "emptyBody": "Classes for {year} are created in Setup. Once they exist, you'll manage their students here.",
+    "noYear": "Add an academic year and its classes in Setup first.",
+    "goSetup": "Open Setup",
+    "homeroom": "Homeroom",
+    "count": "{n, plural, =0 {No students} one {# student} other {# students}}",
+    "students": "Students",
+    "since": "since {date}",
+    "remove": "Remove {name} from this class",
+    "noStudents": "No students in this class yet.",
+    "add": "Add students",
+    "addHint": "Active {grade} students who aren't in this class yet.",
+    "addAll": "Add all {n} {grade} students",
+    "pick": "Choose students",
+    "addSelected": "Add selected",
+    "allIn": "Every active {grade} student is already in this class.",
+    "pickSome": "Choose at least one student.",
+    "conflict": "Some students are already in another class for this subject this year. Remove them there first:",
+    "conflictHomeroom": "Some students are already in another homeroom this year. Move them out of it first:"
   }
 }

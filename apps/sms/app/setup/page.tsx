@@ -10,6 +10,7 @@ import { Plus, School } from "lucide-react"
 import Link from "next/link"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
+import { Switcher } from "../lib/switcher"
 import { canManageSchool, currentUser, me, smsNav } from "../shell"
 import { createGrade, createSection, createSubject, createYear } from "./actions"
 
@@ -49,28 +50,6 @@ function AddPanel({ label, children }: { label: string; children: ReactNode }) {
 const Muted = ({ children }: { children: ReactNode }) => <p className="text-ink-muted">{children}</p>
 const th = "border-b border-line px-4 py-2.5 text-start text-xs font-medium text-ink-muted"
 const td = "border-b border-line px-4 py-3 align-top group-last:border-b-0"
-
-// Pill links that switch a ?param while keeping the others.
-function Switcher({ items, current, param, keep }: { items: { id: string; label: string }[]; current: string; param: string; keep: Record<string, string> }) {
-  if (items.length < 2) return null
-  return (
-    <nav className="mb-4 flex flex-wrap gap-2">
-      {items.map((i) => (
-        <Link
-          key={i.id}
-          href={{ query: { ...keep, [param]: i.id } }}
-          aria-current={i.id === current ? "true" : undefined}
-          className={cn(
-            "rounded-full border px-3 py-1 text-[13px] transition-colors duration-150",
-            i.id === current ? "border-ink bg-ink text-bg" : "border-line-strong text-ink-muted hover:text-ink",
-          )}
-        >
-          <bdi>{i.label}</bdi>
-        </Link>
-      ))}
-    </nav>
-  )
-}
 
 export default async function Setup({ searchParams }: { searchParams: Promise<{ school?: string; year?: string }> }) {
   const [params, t, format, locale, user, nav, m, schools] = await Promise.all([
@@ -257,9 +236,11 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                           .map((x) => {
                             const subj = x.subjectId ? subjectsById.get(x.subjectId) : null
                             return (
-                              <li key={x.id} className="rounded-lg border border-line px-2.5 py-1 text-[13px]">
-                                <bdi className="font-medium">{x.name}</bdi>{" "}
-                                <span className="text-ink-muted">· {subj ? <bdi>{subjectName(subj)}</bdi> : t("classes.homeroomShort")}</span>
+                              <li key={x.id}>
+                                <Link href={`/classes/${x.id}`} className="block rounded-lg border border-line px-2.5 py-1 text-[13px] transition-colors duration-150 hover:border-line-strong hover:bg-sunken">
+                                  <bdi className="font-medium">{x.name}</bdi>{" "}
+                                  <span className="text-ink-muted">· {subj ? <bdi>{subjectName(subj)}</bdi> : t("classes.homeroomShort")}</span>
+                                </Link>
                               </li>
                             )
                           })}
