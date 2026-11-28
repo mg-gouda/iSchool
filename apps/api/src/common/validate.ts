@@ -5,7 +5,8 @@ import { z } from "zod"
 export function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T> {
   const result = schema.safeParse(data)
   if (!result.success) {
-    const issues = result.error.issues.map((i) => ({ path: i.path.join("."), message: i.message }))
+    // `code` lets clients translate without parsing English messages.
+    const issues = result.error.issues.map((i) => ({ path: i.path.join("."), code: i.code, message: i.message }))
     throw new BadRequestException({ message: issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join("; "), issues })
   }
   return result.data
@@ -25,3 +26,12 @@ export const endsAfterStart: [(v: { startsOn: string; endsOn: string }) => boole
   (v) => v.startsOn < v.endsOn,
   { message: "must end after it starts", path: ["endsOn"] },
 ]
+
+// HTML forms send "" for empty inputs: treat as absent.
+export const blank = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" ? null : v), schema.nullish())
+export const phone = z
+  .string()
+  .transform((v) => v.replace(/[\s()-]/g, ""))
+  .pipe(z.string().regex(/^\+?\d{8,15}$/, "invalid phone number"))
+// For ILIKE patterns built from user input.
+export const likeEscape = (v: string) => v.replace(/[\\%_]/g, "\\$&")

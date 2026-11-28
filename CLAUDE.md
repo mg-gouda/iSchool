@@ -6,8 +6,9 @@ Integrated SMS (School Management) + LMS, multi-tenant, AR/EN. Standalone repo: 
 - Layout: `apps/api` (NestJS modular monolith, Drizzle, Postgres RLS), `apps/sms` + `apps/lms` (Next 16), `packages/auth` (OIDC session), `packages/ui` (design system + i18n), `infra/keycloak` (realm + login theme).
 - Dev services run as plain `docker run` containers (compose plugin broken on this machine): `ischool-postgres` :5452, `ischool-keycloak` :8090. Ports 5432/6379 belong to other projects.
 - npm registry times out here → `npm_config_registry=https://registry.yarnpkg.com`.
-- Schema: edit `apps/api/src/db/schema/*.ts` → `db:generate --name x` → `db:migrate`. **Never `drizzle-kit push`** (drops RLS policy expressions → deny-all). New tenant tables need the audit trigger (test enforces).
+- Schema: edit `apps/api/src/db/schema/*.ts` → `db:generate --name x` → `db:migrate`. **Never `drizzle-kit push`** (drops RLS policy expressions → deny-all). New tenant tables need the audit trigger (test enforces); new module schemas need adding to `apps/api/sql/setup.sql` grants. Dev reset: `pnpm --filter @ischool/api db:reset`.
 - Tenant data only via `withTenant(auth, tx => …)`; cross-module side effects via `emit(tx, topic, payload)` (outbox, handlers idempotent).
+- `next dev` reload-loops while compiling a route for the first time; wait or load once before driving it with Playwright.
 - Next ≥16.4.1 required (16.0–16.4.0 critical RCE advisories).
 - Checks: `pnpm typecheck`, `pnpm --filter @ischool/api test`, `pnpm check:contrast`, `pnpm screens` (Playwright visual smoke; needs services up).
 - Git: local only, no remote yet. Commit when a step is verified.

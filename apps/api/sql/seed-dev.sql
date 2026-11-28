@@ -23,3 +23,23 @@ insert into core.role_assignment (tenant_id, person_id, role, school_id) values
   ('10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'tenant_admin', null),
   ('10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 'teacher', '20000000-0000-4000-8000-000000000002')
 on conflict do nothing;
+
+-- Demo school structure: 2026–27, KG1–Grade 6, core subjects.
+insert into core.academic_year (id, tenant_id, school_id, name, starts_on, ends_on) values
+  ('40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '2026–27', '2026-09-13', '2027-06-24')
+on conflict do nothing;
+
+insert into core.term (tenant_id, academic_year_id, name, starts_on, ends_on)
+select '10000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', n, s::date, e::date
+from (values ('Term 1', '2026-09-13', '2027-01-21'), ('Term 2', '2027-02-07', '2027-06-24')) v(n, s, e)
+where not exists (select 1 from core.term where academic_year_id = '40000000-0000-4000-8000-000000000001');
+
+insert into core.grade_level (tenant_id, school_id, name, ordinal)
+select '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', n, o
+from (values ('KG1', -1), ('KG2', 0), ('Grade 1', 1), ('Grade 2', 2), ('Grade 3', 3), ('Grade 4', 4), ('Grade 5', 5), ('Grade 6', 6)) v(n, o)
+on conflict do nothing;
+
+insert into core.subject (tenant_id, school_id, code, name, name_ar)
+select '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', c, n, a
+from (values ('ARAB', 'Arabic', 'اللغة العربية'), ('ENG', 'English', 'اللغة الإنجليزية'), ('MATH', 'Mathematics', 'الرياضيات'), ('SCI', 'Science', 'العلوم')) v(c, n, a)
+on conflict do nothing;

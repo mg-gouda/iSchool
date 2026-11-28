@@ -5,11 +5,11 @@ import { bigserial, date, index, integer, jsonb, pgPolicy, pgSchema, text, times
 
 export const core = pgSchema("core")
 
-const id = () => uuid("id").primaryKey().defaultRandom()
-const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
-const tenantId = () => uuid("tenant_id").notNull().references(() => tenant.id)
+export const id = () => uuid("id").primaryKey().defaultRandom()
+export const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+export const tenantId = () => uuid("tenant_id").notNull().references(() => tenant.id)
 // App sets `app.tenant_id` per request/transaction. Must connect as non-superuser role or RLS is bypassed.
-const tenantRls = (table: string) =>
+export const tenantRls = (table: string) =>
   pgPolicy(`${table}_tenant_isolation`, {
     using: sql`tenant_id = current_setting('app.tenant_id', true)::uuid`,
     withCheck: sql`tenant_id = current_setting('app.tenant_id', true)::uuid`,

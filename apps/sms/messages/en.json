@@ -1,7 +1,8 @@
 {
   "nav": {
     "overview": "Overview",
-    "setup": "Setup"
+    "setup": "Setup",
+    "students": "Students"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -71,5 +72,75 @@
       "yearNote": "The class is added to {year}.",
       "submit": "Save class"
     }
+  },
+  "students": {
+    "title": "Students",
+    "admit": "Admit student",
+    "admitTitle": "Admit a student",
+    "emptyTitle": "No students yet",
+    "emptyBody": "Admit students one at a time here. Bulk import from a spreadsheet is coming next.",
+    "search": "Search students",
+    "searchPh": "Name, code or national ID",
+    "grade": "Grade",
+    "status": "Status",
+    "allGrades": "All grades",
+    "allStatuses": "All statuses",
+    "filter": "Filter",
+    "clear": "Clear",
+    "code": "Code",
+    "name": "Name",
+    "noMatch": "No students match these filters.",
+    "pagination": "Pages",
+    "showing": "{from}–{to} of {total}",
+    "prev": "Previous",
+    "next": "Next",
+    "statuses": {
+      "active": "Active",
+      "withdrawn": "Withdrawn",
+      "graduated": "Graduated"
+    },
+    "studentGroup": "Student",
+    "primaryGuardian": "Primary guardian",
+    "secondGuardian": "Add a second guardian (optional)",
+    "guardianHint": "Phone or email is required. If this guardian already has a child at the school, the existing record is linked, so siblings share one guardian.",
+    "admitSubmit": "Admit student",
+    "cancel": "Cancel",
+    "details": "Details",
+    "edit": "Edit details",
+    "save": "Save changes",
+    "guardians": "Guardians",
+    "addGuardian": "Add guardian",
+    "addGuardianSubmit": "Add guardian",
+    "removeGuardian": "Remove {name}",
+    "siblings": "Siblings",
+    "noSiblings": "No siblings at this school.",
+    "fields": {
+      "fullName": "Full name (English)",
+      "fullNameAr": "Full name (Arabic)",
+      "birthDate": "Date of birth",
+      "gender": "Gender",
+      "unspecified": "Not specified",
+      "male": "Male",
+      "female": "Female",
+      "nationalId": "National ID",
+      "nationalIdHint": "Or passport number for non-Egyptians.",
+      "grade": "Grade",
+      "noGrade": "Not placed yet",
+      "code": "Student code",
+      "codeHint": "Leave empty to assign the next number automatically.",
+      "admittedOn": "Admission date"
+    },
+    "guardian": {
+      "fullName": "Full name (English)",
+      "fullNameAr": "Full name (Arabic)",
+      "relation": "Relation",
+      "father": "Father",
+      "mother": "Mother",
+      "guardian": "Guardian",
+      "phone": "Phone",
+      "email": "Email",
+      "nationalId": "National ID"
+    },
+    "secondGuardianShort": "Second guardian"
   }
 }

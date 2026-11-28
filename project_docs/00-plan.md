@@ -37,7 +37,7 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 | # | Phase | Scope |
 |---|---|---|
 | P0 | Foundation | monorepo, tenancy+RLS, Keycloak SSO/RBAC, audit, outbox, i18n/RTL, design system, CI. Login = compact glass form on black abstract blurred bg. |
-| P1 | SIS core | P1a academic setup ✅ · P1b students + guardians · P1c class rosters · P1d CSV import · P1e staff logins (Keycloak provisioning) |
+| P1 | SIS core | P1a academic setup ✅ · P1b students + guardians ✅ · P1c class rosters · P1d CSV import · P1e staff logins (Keycloak provisioning) |
 | P2 | Daily ops | timetable, attendance, comms |
 | P3 | LMS core | auto-provisioned courses, content, assignments, quizzes, grading |
 | P4 | Assessment loop | unified gradebook, report cards, transcripts |
@@ -64,3 +64,5 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 - 2026-11-20: Brand palette from owner, 60/30/10: cream #F7F2EA / navy #1C2B5A / orange #FF7A1A. Navy text on orange buttons (white is 2.6:1). Dark mode and login theme re-derived from navy + orange.
 - 2026-11-20: P1a academic setup: `/v1/schools` (+ `/:id/structure`, `/years`, `/grade-levels`, `/subjects`, `/sections`). Zod validation (400 + issues), Postgres constraint errors → 409/400 via global filter. School scope: tenant_admin all, school_admin own school. `section.created` emitted for LMS (P3 consumer). SMS `/setup` page, forms keep input on error. Dates use Latin digits (`numberingSystem: latn`) pending owner answer.
 - 2026-11-20: API test files run sequentially with one login per user: parallel logins tripped Keycloak brute-force lockout.
+- 2026-11-28: P1b students + guardians. `sms` schema (`sms.student`: person ↔ school, per-school code, status, current grade). Guardians are core persons matched by national ID → phone → email before creating, so siblings share one guardian record; detail shows siblings. Auto student codes `<year>0001…` (concurrent admits may 409 → retry). Registrars (`staff`) can edit students, not school setup. Events: `student.admitted`, `student.status_changed`. Form errors: API issues carry zod `code`; SMS maps paths to translated field labels and flags + focuses the inputs.
+- 2026-11-28: `pnpm --filter @ischool/api db:reset` (dev only) wipes + migrates + seeds; seed now includes 2026–27, KG1–Grade 6, 4 subjects. New module schemas must be added to `sql/setup.sql` grants.

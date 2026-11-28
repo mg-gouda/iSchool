@@ -1,7 +1,7 @@
 import { api } from "@ischool/auth/server"
 import type { NavItem, ShellUser } from "@ischool/ui/app-shell"
-import { LayoutGrid, Settings2 } from "lucide-react"
-import { getTranslations } from "next-intl/server"
+import { LayoutGrid, Settings2, Users } from "lucide-react"
+import { getLocale, getTranslations } from "next-intl/server"
 import { cache } from "react"
 
 export type Assignment = { role: string; schoolId: string | null }
@@ -19,10 +19,30 @@ export async function currentUser(): Promise<ShellUser> {
 export const canManageSchool = (roles: Assignment[], schoolId: string) =>
   roles.some((r) => r.role === "tenant_admin" || (r.role === "school_admin" && r.schoolId === schoolId))
 
+// Mirrors the API's canEditStudents (registrars are staff).
+export const canEditStudents = (roles: Assignment[], schoolId: string) =>
+  roles.some((r) => r.role === "tenant_admin" || (["school_admin", "staff"].includes(r.role) && r.schoolId === schoolId))
+
+export type SchoolRow = { id: string; name: string; nameAr: string | null; curriculum: "national" | "igcse" | "american" }
+
+// Schools this user can see + the one selected by ?school= (default: first).
+export const schools = cache(() => api<SchoolRow[]>("/schools"))
+export async function currentSchool(param?: string) {
+  const all = await schools()
+  return { all, school: all.find((s) => s.id === param) ?? all[0] }
+}
+
+// Locale-preferred name for bilingual records, with the other as secondary.
+export async function names(en: string, ar: string | null) {
+  const isAr = (await getLocale()) === "ar"
+  return isAr && ar ? { primary: ar, secondary: en } : { primary: en, secondary: ar }
+}
+
 export async function smsNav(): Promise<NavItem[]> {
   const t = await getTranslations("nav")
   return [
     { href: "/", label: t("overview"), icon: <LayoutGrid /> },
+    { href: "/students", label: t("students"), icon: <Users /> },
     { href: "/setup", label: t("setup"), icon: <Settings2 /> },
   ]
 }

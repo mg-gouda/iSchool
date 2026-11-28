@@ -30,12 +30,12 @@ test("audit: insert/update/delete logged with actor and column-level diff", asyn
   assert.equal(rows[2].diff.full_name, "Audit Probe 2")
 })
 
-test("audit: every tenant table has the audit trigger", async () => {
+test("audit: every tenant table (all module schemas) has the audit trigger", async () => {
   const missing = await app`
-    select c.table_name from information_schema.columns c
-    where c.table_schema = 'core' and c.column_name = 'tenant_id' and c.table_name not in ('audit_log', 'outbox')
-      and not exists (select 1 from pg_trigger t where t.tgrelid = ('core.' || c.table_name)::regclass and t.tgname = 'audit')`
-  assert.deepEqual(missing.map((r) => r.table_name), [], "add the audit trigger in a migration (see drizzle/0002_audit_triggers.sql)")
+    select c.table_schema || '.' || c.table_name as t from information_schema.columns c
+    where c.table_schema in ('core', 'sms') and c.column_name = 'tenant_id' and c.table_name not in ('audit_log', 'outbox')
+      and not exists (select 1 from pg_trigger t where t.tgrelid = (c.table_schema || '.' || c.table_name)::regclass and t.tgname = 'audit')`
+  assert.deepEqual(missing.map((r) => r.t), [], "add the audit trigger in a migration (see drizzle/0003_students.sql)")
 })
 
 // Unique topics so the running API's worker (which only claims topics it has handlers for) never touches these rows.

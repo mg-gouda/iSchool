@@ -1,4 +1,4 @@
--- Run as superuser after `db:push`. Idempotent.
+-- Run as superuser after `db:migrate`. Idempotent.
 -- API connects as ischool_app (non-superuser) so tenant RLS policies actually apply.
 do $$ begin
   if not exists (select from pg_roles where rolname = 'ischool_app') then
@@ -7,11 +7,18 @@ do $$ begin
   end if;
 end $$;
 
-grant usage on schema core to ischool_app;
-grant select, insert, update, delete on all tables in schema core to ischool_app;
-grant usage on all sequences in schema core to ischool_app;
-alter default privileges in schema core grant select, insert, update, delete on tables to ischool_app;
-alter default privileges in schema core grant usage on sequences to ischool_app;
+-- Every module schema the app reads/writes. Add new module schemas here.
+do $$
+declare s text;
+begin
+  foreach s in array array['core', 'sms'] loop
+    execute format('grant usage on schema %I to ischool_app', s);
+    execute format('grant select, insert, update, delete on all tables in schema %I to ischool_app', s);
+    execute format('grant usage on all sequences in schema %I to ischool_app', s);
+    execute format('alter default privileges in schema %I grant select, insert, update, delete on tables to ischool_app', s);
+    execute format('alter default privileges in schema %I grant usage on sequences to ischool_app', s);
+  end loop;
+end $$;
 
 -- Audit log is append-only for the app.
 revoke update, delete on core.audit_log from ischool_app;

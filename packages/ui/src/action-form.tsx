@@ -4,7 +4,8 @@ import { createContext, startTransition, useActionState, useContext, useEffect, 
 import { Button } from "./button"
 
 // Server actions return this. `ok` is a timestamp so repeated successes still trigger the reset effect.
-export type FormState = { ok?: number; error?: string } | null
+// `invalid` = element ids to mark aria-invalid (first one gets focus).
+export type FormState = { ok?: number; error?: string; invalid?: string[] } | null
 type Action = (state: FormState, data: FormData) => Promise<FormState>
 
 const Pending = createContext(false)
@@ -15,7 +16,19 @@ export function ActionForm({ action, children, className }: { action: Action; ch
   const [state, run, pending] = useActionState(action, null)
   const ref = useRef<HTMLFormElement>(null)
   useEffect(() => {
-    if (state?.ok) ref.current?.reset()
+    const form = ref.current
+    if (!form) return
+    form.querySelectorAll("[aria-invalid=true][data-flagged]").forEach((el) => {
+      el.removeAttribute("aria-invalid")
+      el.removeAttribute("data-flagged")
+    })
+    if (state?.ok) form.reset()
+    const invalid = (state?.invalid ?? []).map((id) => form.querySelector<HTMLElement>(`#${CSS.escape(id)}`)).filter((el) => el !== null)
+    invalid.forEach((el) => {
+      el.setAttribute("aria-invalid", "true")
+      el.setAttribute("data-flagged", "")
+    })
+    invalid[0]?.focus()
   }, [state])
   return (
     <form
@@ -29,7 +42,7 @@ export function ActionForm({ action, children, className }: { action: Action; ch
     >
       <Pending.Provider value={pending}>{children}</Pending.Provider>
       {state?.error && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="whitespace-pre-line text-[13px] text-danger">
           {state.error}
         </p>
       )}

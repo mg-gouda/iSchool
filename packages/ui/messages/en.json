@@ -23,6 +23,17 @@
     "conflict": "That already exists. Use a different name or code.",
     "forbidden": "You don't have permission to change this school.",
     "invalid": "Please check the form: {detail}",
-    "failed": "Couldn't save. Try again."
+    "failed": "Couldn't save. Try again.",
+    "checkFields": "Please fix these fields:",
+    "issues": {
+      "required": "required",
+      "tooLong": "too long",
+      "format": "not a valid format",
+      "choice": "choose one of the options",
+      "contact": "enter a phone number or an email",
+      "phone": "not a valid phone number",
+      "endBeforeStart": "must be after the start date",
+      "guardianRequired": "add at least one guardian"
+    }
   }
 }

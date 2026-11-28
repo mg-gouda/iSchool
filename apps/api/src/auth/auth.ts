@@ -19,3 +19,10 @@ export function assertManageSchool(auth: Auth, schoolId: string) {
 export function assertViewSchool(auth: Auth, schoolId: string) {
   if (!canViewSchool(auth, schoolId)) throw new ForbiddenException()
 }
+
+// Student records: registrars (staff) edit them too, not just admins.
+export const canEditStudents = (auth: Auth, schoolId: string) =>
+  auth.roles.some((r) => r.role === "tenant_admin" || (["school_admin", "staff"].includes(r.role) && r.schoolId === schoolId))
+export function assertEditStudents(auth: Auth, schoolId: string) {
+  if (!canEditStudents(auth, schoolId)) throw new ForbiddenException()
+}

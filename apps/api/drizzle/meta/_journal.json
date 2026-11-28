@@ -22,6 +22,13 @@
       "when": 1795188405684,
       "tag": "0002_audit_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795895782993,
+      "tag": "0003_students",
+      "breakpoints": true
     }
   ]
 }

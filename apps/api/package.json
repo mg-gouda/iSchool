@@ -11,7 +11,8 @@
     "db:setup": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/setup.sql",
     "db:seed": "node --env-file-if-exists=../../.env scripts/sql.mjs sql/seed-dev.sql",
     "test": "nest build && node --env-file-if-exists=../../.env --test --test-concurrency=1 test/*.test.mjs",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:reset": "node --env-file-if-exists=../../.env -e \"if (process.env.NODE_ENV === 'production') throw new Error('db:reset refused in production')\" && node --env-file-if-exists=../../.env scripts/sql.mjs sql/reset.sql && pnpm db:migrate && pnpm db:setup && pnpm db:seed"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",

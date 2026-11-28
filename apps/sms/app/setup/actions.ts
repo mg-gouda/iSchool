@@ -2,21 +2,15 @@
 
 import { apiSend } from "@ischool/auth/server"
 import type { FormState } from "@ischool/ui/action-form"
-import { getTranslations } from "next-intl/server"
 import { revalidatePath } from "next/cache"
+import { failure, str } from "../lib/form-state"
 
 async function send(path: string, body: unknown): Promise<FormState> {
   const res = await apiSend("POST", path, body)
-  if (res.ok) {
-    revalidatePath("/setup")
-    return { ok: Date.now() }
-  }
-  const t = await getTranslations("errors")
-  const key = ({ 409: "conflict", 403: "forbidden", 400: "invalid" } as const)[res.status as 409 | 403 | 400] ?? "failed"
-  return { error: t(key, { detail: res.message }) }
+  if (!res.ok) return failure(res)
+  revalidatePath("/setup")
+  return { ok: Date.now() }
 }
-
-const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "")
 
 export async function createYear(schoolId: string, _: FormState, f: FormData) {
   const terms = [0, 1, 2]

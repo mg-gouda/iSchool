@@ -1,12 +1,13 @@
 // Academic structure (SMS is its source of truth): schools, years + terms, grade levels, subjects, sections.
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Post } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post } from "@nestjs/common"
 import { and, asc, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
 import { assertManageSchool, assertViewSchool, canViewSchool, CurrentAuth, Roles, type Auth } from "../auth/auth"
 import { endsAfterStart, isoDate, optionalText, parse, text } from "../common/validate"
-import { withTenant, type Tx } from "../db/client"
+import { withTenant } from "../db/client"
 import { academicYear, gradeLevel, school, section, subject, term } from "../db/schema/core"
 import { emit } from "../outbox/outbox"
+import { schoolOr404 } from "./school"
 
 const curriculum = z.enum(["national", "igcse", "american"])
 const schoolBody = z.object({ name: text(), nameAr: optionalText(), curriculum, locale: z.enum(["ar", "en"]).default("ar") })
@@ -19,12 +20,6 @@ const gradeBody = z.object({ name: text(80), ordinal: z.coerce.number().int().mi
 const subjectBody = z.object({ code: text(20).transform((c) => c.toUpperCase()), name: text(120), nameAr: optionalText(120) })
 const sectionBody = z.object({ academicYearId: z.uuid(), gradeLevelId: z.uuid(), subjectId: z.uuid().nullish(), name: text(80) })
 
-// RLS already hides other tenants' schools; this turns "not visible" into 404.
-async function schoolOr404(tx: Tx, id: string) {
-  const [row] = await tx.select().from(school).where(eq(school.id, id))
-  if (!row) throw new NotFoundException("School not found")
-  return row
-}
 
 @Controller("schools")
 export class AcademicController {

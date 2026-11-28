@@ -14,7 +14,8 @@ export async function api<T>(path: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; message: string }
+export type ApiIssue = { path: string; code: string; message: string }
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; message: string; issues?: ApiIssue[] }
 
 // Writes: failures come back as data so forms can show them.
 export async function apiSend<T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
@@ -25,5 +26,5 @@ export async function apiSend<T>(method: "POST" | "PATCH" | "DELETE", path: stri
     cache: "no-store",
   })
   const json = await res.json().catch(() => null)
-  return res.ok ? { ok: true, data: json as T } : { ok: false, status: res.status, message: json?.message ?? res.statusText }
+  return res.ok ? { ok: true, data: json as T } : { ok: false, status: res.status, message: json?.message ?? res.statusText, issues: json?.issues }
 }
