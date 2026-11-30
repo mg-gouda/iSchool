@@ -4,7 +4,7 @@ import { AppShell, PageHeader } from "@ischool/ui/app-shell"
 import { buttonClass } from "@ischool/ui/button"
 import { cn } from "@ischool/ui/cn"
 import { EmptyState } from "@ischool/ui/empty-state"
-import { Field } from "@ischool/ui/field"
+import { controlClass, Field } from "@ischool/ui/field"
 import { Select } from "@ischool/ui/select"
 import { Plus, School } from "lucide-react"
 import Link from "next/link"
@@ -13,6 +13,8 @@ import type { ReactNode } from "react"
 import { Switcher } from "../lib/switcher"
 import { canManageSchool, currentUser, me, smsNav } from "../shell"
 import { createGrade, createSection, createSubject, createYear } from "./actions"
+import { saveBell } from "../timetable/actions"
+import type { Bell } from "../timetable/week-grid"
 
 type SchoolRow = { id: string; name: string; nameAr: string | null; curriculum: "national" | "igcse" | "american" }
 type Term = { id: string; name: string; startsOn: string; endsOn: string }
@@ -69,8 +71,10 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
     )
 
   const school = schools.find((s) => s.id === params.school) ?? schools[0]
-  const s = await api<Structure>(`/schools/${school.id}/structure`)
+  const [s, bell, tt] = await Promise.all([api<Structure>(`/schools/${school.id}/structure`), api<Bell>(`/schools/${school.id}/bell`), getTranslations("timetable")])
   const manage = canManageSchool(m.roles, school.id)
+  // 2026-11-29 is a Sunday → localized weekday names for the day checkboxes.
+  const weekday = (d: number) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 10, 29 + d, 12)))
   const today = new Date().toISOString().slice(0, 10)
   const year = s.years.find((y) => y.id === params.year) ?? s.years.find((y) => y.startsOn <= today && today <= y.endsOn) ?? s.years.at(-1)
   // <bdi>: user data and date ranges keep their own direction inside RTL text (otherwise "Term 1 · 1/9" scrambles).
@@ -144,6 +148,59 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               <SubmitButton className="w-fit">{t("years.submit")}</SubmitButton>
             </ActionForm>
           </AddPanel>
+        )}
+      </Block>
+
+      <Block title={tt("bellTitle")} hint={tt("bellHint")}>
+        {manage ? (
+          <ActionForm action={saveBell.bind(null, school.id)} className="flex max-w-2xl flex-col gap-4">
+            <fieldset>
+              <legend className="mb-2 text-[13px] font-medium">{tt("days")}</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+                  <label key={d} className="inline-flex items-center gap-2">
+                    <input type="checkbox" name="day" value={d} defaultChecked={bell.days.includes(d)} className="size-4 accent-primary" />
+                    {weekday(d)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-[13px] font-medium">{tt("periods")}</legend>
+              <div className="grid grid-cols-[1fr_7rem_7rem_auto] items-center gap-2 text-xs text-ink-muted">
+                <span>{tt("periodName")}</span>
+                <span>{tt("starts")}</span>
+                <span>{tt("ends")}</span>
+                <span className="sr-only">{tt("removePeriod")}</span>
+              </div>
+              {/* existing periods + two blank rows for new ones */}
+              {[...bell.periods, null, null].map((p, i) => (
+                <div key={p?.id ?? `new${i}`} className="grid grid-cols-[1fr_7rem_7rem_auto] items-center gap-2">
+                  {p && <input type="hidden" name={`p${i}Id`} value={p.id} />}
+                  <input name={`p${i}Name`} defaultValue={p?.name} placeholder={p ? undefined : tt("newPeriod")} aria-label={tt("periodName")} className={controlClass} />
+                  <input name={`p${i}Start`} type="time" defaultValue={p?.startsAt} aria-label={tt("starts")} className={controlClass} dir="ltr" />
+                  <input name={`p${i}End`} type="time" defaultValue={p?.endsAt} aria-label={tt("ends")} className={controlClass} dir="ltr" />
+                  {p ? (
+                    <label className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
+                      <input type="checkbox" name={`p${i}Remove`} className="size-4 accent-danger" />
+                      {tt("removePeriod")}
+                    </label>
+                  ) : (
+                    <span />
+                  )}
+                </div>
+              ))}
+            </fieldset>
+            <SubmitButton className="w-fit">{tt("saveBell")}</SubmitButton>
+          </ActionForm>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {bell.periods.map((p) => (
+              <li key={p.id}>
+                <bdi className="font-medium">{p.name}</bdi> <span className="text-ink-muted tabular-nums">{p.startsAt}–{p.endsAt}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </Block>
 

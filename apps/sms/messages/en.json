@@ -6,7 +6,8 @@
     "classes": "Classes",
     "staff": "Staff",
     "attendance": "Attendance",
-    "notices": "Notices"
+    "notices": "Notices",
+    "timetable": "Timetable"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -344,5 +345,44 @@
     },
     "studentTitle": "Messages to guardians",
     "studentEmpty": "No messages sent about this student yet."
+  },
+  "timetable": {
+    "title": "Timetable",
+    "pick": "Choose a timetable",
+    "myWeek": "My week",
+    "homeroom": "Homeroom",
+    "period": "Period",
+    "class": "Class",
+    "room": "Room (optional)",
+    "place": "Place",
+    "remove": "Remove {name}",
+    "addTo": "Add a class on {day}, {period}",
+    "builderHint": "This is {name}'s week, including the subject classes its students attend. Use + to place a class; clashes with a teacher, students or room are blocked.",
+    "emptyTitle": "No timetables yet",
+    "emptyBody": "Create homeroom classes for this year in Setup, then build their weeks here.",
+    "noPeriods": "Set up the school's periods in Setup first.",
+    "pickClass": "Choose a class.",
+    "clash": "Can't place it here:",
+    "already": "That class is already in this slot.",
+    "closedDay": "The school is closed that day.",
+    "conflict": {
+      "teacher": "{detail} is teaching {section} then",
+      "students": "{detail} of its students are in {section} then",
+      "room": "room {detail} is used by {section}"
+    },
+    "bellTitle": "Bell schedule",
+    "bellHint": "School days and periods used by every timetable.",
+    "days": "School days",
+    "periods": "Periods",
+    "periodName": "Name",
+    "starts": "Starts",
+    "ends": "Ends",
+    "removePeriod": "Remove",
+    "newPeriod": "New period",
+    "saveBell": "Save bell schedule",
+    "bellSaved": "Bell schedule saved.",
+    "periodInUse": "A period you removed still has classes placed in it. Move them first.",
+    "studentTitle": "Weekly timetable",
+    "studentEmpty": "Not in any timetabled class yet."
   }
 }

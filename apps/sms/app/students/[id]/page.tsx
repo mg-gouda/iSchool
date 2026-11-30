@@ -12,6 +12,7 @@ import type { ReactNode } from "react"
 import { canEditStudents, currentUser, me, names, smsNav } from "../../shell"
 import { addGuardian, editStudent, removeGuardian } from "../actions"
 import { NoticeRow, type Notice } from "../../notices/notice-row"
+import { WeekGrid, type Bell, type Entry } from "../../timetable/week-grid"
 import { GuardianFields, StudentFields, statusTone } from "../fields"
 
 type Person = { fullName: string; fullNameAr: string | null; nationalId: string | null; birthDate: string | null; gender: "male" | "female" | null }
@@ -41,7 +42,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     getTranslations("students"), getTranslations("classes"), getTranslations("attendance"), getFormatter(), getLocale(), currentUser(), smsNav(), me(),
     api<Detail>(`/students/${id}`), api<Attendance>(`/students/${id}/attendance`),
   ])
-  const [tn, notices] = await Promise.all([getTranslations("notices"), api<Notice[]>(`/students/${id}/notifications`)])
+  const [tn, tt, notices, week] = await Promise.all([
+    getTranslations("notices"), getTranslations("timetable"), api<Notice[]>(`/students/${id}/notifications`),
+    api<Bell & { entries: Entry[] }>(`/schools/${s.schoolId}/timetable?student=${id}`),
+  ])
   const { gradeLevels } = await api<{ gradeLevels: { id: string; name: string }[] }>(`/schools/${s.schoolId}/structure`)
   const canEdit = canEditStudents(m.roles, s.schoolId)
   const n = await names(s.person.fullName, s.person.fullNameAr)
@@ -229,6 +233,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           </section>
         </div>
       </div>
+
+      <section className="mt-10">
+        <h2 className="mb-3 text-base font-semibold">{tt("studentTitle")}</h2>
+        {week.entries.length ? <WeekGrid bell={week} entries={week.entries} /> : <p className="text-[13px] text-ink-muted">{tt("studentEmpty")}</p>}
+      </section>
     </AppShell>
   )
 }
