@@ -146,9 +146,9 @@ export class NotificationsController {
     assertEditStudents(auth, schoolId)
     const q = parse(z.object({ date: isoDate.optional() }), query)
     return withTenant(auth, (tx) => {
-      const studentPerson = sql`(select p.full_name from sms.student s join core.person p on p.id = s.person_id where s.id = ${notification.studentId})`
+      const studentName = (col: string) => sql<string | null>`(select p.${sql.raw(col)} from sms.student s join core.person p on p.id = s.person_id where s.id = ${notification.studentId})`
       return tx
-        .select({ ...columns, student: sql<string>`${studentPerson}` })
+        .select({ ...columns, student: studentName("full_name"), studentAr: studentName("full_name_ar") })
         .from(notification)
         .innerJoin(person, eq(person.id, notification.recipientId))
         .innerJoin(student, eq(student.id, notification.studentId))

@@ -1,16 +1,17 @@
 import { Badge } from "@ischool/ui/badge"
 import { Mail, MessageSquare } from "lucide-react"
 import { getFormatter, getTranslations } from "next-intl/server"
+import { names } from "../shell"
 
 export type Notice = {
   id: string; kind: "absence" | "late"; channel: "sms" | "email"; address: string; body: string; status: "pending" | "sending" | "sent" | "failed" | "cancelled"
-  sendAfter: string; sentAt: string | null; lastError: string | null; recipient: string; recipientAr: string | null; studentId: string; student?: string
+  sendAfter: string; sentAt: string | null; lastError: string | null; recipient: string; recipientAr: string | null; studentId: string; student?: string; studentAr?: string | null
 }
 export const noticeTone = { pending: "neutral", sending: "neutral", sent: "success", failed: "danger", cancelled: "warning" } as const
 
 // One notice: channel icon, who, status, when, and the exact text the guardian got (or will get).
 export async function NoticeRow({ n, showStudent = false }: { n: Notice; showStudent?: boolean }) {
-  const [t, format] = await Promise.all([getTranslations("notices"), getFormatter()])
+  const [t, format, who, kid] = await Promise.all([getTranslations("notices"), getFormatter(), names(n.recipient, n.recipientAr), n.student ? names(n.student, n.studentAr ?? null) : null])
   const Icon = n.channel === "sms" ? MessageSquare : Mail
   const when = n.sentAt ?? n.sendAfter
   return (
@@ -18,13 +19,13 @@ export async function NoticeRow({ n, showStudent = false }: { n: Notice; showStu
       <Icon className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-label={t(`channel.${n.channel}`)} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {showStudent && n.student && (
+          {showStudent && kid && (
             <a href={`/students/${n.studentId}`} className="font-medium hover:underline">
-              <bdi>{n.student}</bdi>
+              <bdi>{kid.primary}</bdi>
             </a>
           )}
           <span className={showStudent ? "text-ink-muted" : "font-medium"}>
-            {t("to")} <bdi>{n.recipient}</bdi> · <bdi dir="ltr">{n.address}</bdi>
+            {t("to")} <bdi>{who.primary}</bdi> · <bdi dir="ltr">{n.address}</bdi>
           </span>
           <Badge tone={noticeTone[n.status]}>{t(`status.${n.status}`)}</Badge>
         </p>

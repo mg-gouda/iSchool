@@ -9,6 +9,7 @@ Integrated SMS (School Management) + LMS, multi-tenant, AR/EN. Standalone repo: 
 - Schema: edit `apps/api/src/db/schema/*.ts` → `db:generate --name x` → `db:migrate`. **Never `drizzle-kit push`** (drops RLS policy expressions → deny-all). New tenant tables need the audit trigger (test enforces); new module schemas need adding to `apps/api/sql/setup.sql` grants. Dev reset: `pnpm --filter @ischool/api db:reset`.
 - Tenant data only via `withTenant(auth, tx => …)`; cross-module side effects via `emit(tx, topic, payload)` (outbox, handlers idempotent).
 - If `next dev` keeps reloading pages ("Fast Refresh rebuilding" on every load), the Turbopack dev cache is corrupt (usually after a killed dev server): stop dev, `rm -rf apps/sms/.next/dev apps/lms/.next/dev`, restart.
+- Guardian notices: dev SMS + email land in Mailpit (http://localhost:8026). Real SMS provider not chosen yet (`SMS_DRIVER`).
 - Next ≥16.4.1 required (16.0–16.4.0 critical RCE advisories).
 - Checks: `pnpm typecheck`, `pnpm --filter @ischool/api test`, `pnpm check:contrast`, `pnpm screens` (Playwright visual smoke; needs services up).
 - Git: local only, no remote yet. Commit when a step is verified.
