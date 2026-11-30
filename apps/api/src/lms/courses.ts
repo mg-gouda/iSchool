@@ -9,6 +9,7 @@ import { withTenant, type Tx } from "../db/client"
 import { academicYear, enrollment, gradeLevel, guardianLink, person, section, subject } from "../db/schema/core"
 import { course } from "../db/schema/lms"
 import { OutboxService, type OutboxEvent } from "../outbox/outbox"
+import { outline } from "./outline"
 
 type SectionCreated = { sectionId: string; subjectId: string | null }
 
@@ -145,7 +146,7 @@ export class CoursesController {
             .where(and(eq(enrollment.sectionId, a.section.id), active("student")))
             .orderBy(asc(person.fullName))
         : []
-      return { ...summary, description: a.course.description, schoolId: a.schoolId, canEdit: a.canEdit, classList: students }
+      return { ...summary, description: a.course.description, schoolId: a.schoolId, canEdit: a.canEdit, classList: students, units: await outline(tx, id, a.canEdit) }
     })
   }
 

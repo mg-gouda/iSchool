@@ -34,6 +34,8 @@
       "phone": "not a valid phone number",
       "endBeforeStart": "must be after the start date",
       "guardianRequired": "add at least one guardian"
-    }
+    },
+    "notFound": "This page doesn't exist, or you don't have access to it.",
+    "home": "Go to the start page"
   }
 }

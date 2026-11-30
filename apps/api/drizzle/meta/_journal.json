@@ -64,6 +64,13 @@
       "when": 1796065292626,
       "tag": "0008_lms_courses",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796070675709,
+      "tag": "0009_lms_outline",
+      "breakpoints": true
     }
   ]
 }

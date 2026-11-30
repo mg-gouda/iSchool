@@ -1,5 +1,6 @@
 // For server components / actions: call the iSchool API as the signed-in user.
 import { cookies } from "next/headers"
+import { notFound } from "next/navigation"
 import { SESSION_COOKIE, unseal, type Session } from "./session"
 
 async function authHeader(): Promise<Record<string, string>> {
@@ -7,9 +8,10 @@ async function authHeader(): Promise<Record<string, string>> {
   return session ? { authorization: `Bearer ${session.at}` } : {}
 }
 
-// Reads: throw on failure (error boundary handles it).
+// Reads: 404 → the app's not-found page; other failures throw (error boundary handles it).
 export async function api<T>(path: string): Promise<T> {
   const res = await fetch(`${process.env.API_URL}/v1${path}`, { headers: await authHeader(), cache: "no-store" })
+  if (res.status === 404) notFound()
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
   return res.json() as Promise<T>
 }

@@ -11,8 +11,9 @@ import { getLocale, getTranslations } from "next-intl/server"
 import type { CourseSummary } from "../../page"
 import { currentUser, lmsNav, names } from "../../shell"
 import { editCourse, setPublished } from "../actions"
+import { Outline, type Unit } from "../outline"
 
-type Detail = CourseSummary & { description: string | null; canEdit: boolean; classList: { personId: string; fullName: string; fullNameAr: string | null }[] }
+type Detail = CourseSummary & { description: string | null; canEdit: boolean; classList: { personId: string; fullName: string; fullNameAr: string | null }[]; units: Unit[] }
 
 export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -76,6 +77,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               </div>
             </details>
           )}
+
+          <h2 className="mt-10 mb-3 text-base font-semibold">{t("lessons")}</h2>
+          <Outline courseId={id} units={c.units} canEdit={c.canEdit} />
         </section>
 
         {c.canEdit && (

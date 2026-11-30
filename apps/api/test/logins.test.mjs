@@ -31,7 +31,9 @@ test("student + guardians listed with login status", async () => {
 test("slip: username from group + student code, one-time password that must be replaced", async () => {
   const r = await post(`/people/${S.a.personId}/login`, { method: "slip" })
   assert.equal(r.status, 201, JSON.stringify(r.body))
-  assert.equal(r.body.username, `demo-${S.a.code}`)
+  // suffix when Keycloak still holds the name from an earlier run (db:reset keeps Keycloak users)
+  assert.match(r.body.username, new RegExp(`^demo-${S.a.code}(-[a-z0-9]+)?$`))
+  S.aUser = r.body.username
   assert.match(r.body.password, /^[a-hj-km-np-z2-9]{4}-[a-hj-km-np-z2-9]{4}$/)
   const first = await kcToken(r.body.username, r.body.password)
   assert.equal(first.status, 400, "temporary password alone can't get a token")
@@ -64,7 +66,7 @@ test("parent: email invitation; sees the child's course once published, labelled
 test("class slips: only students without a login; phone-only parent can't get an email invite", async () => {
   const slips = (await post(`/sections/${S.eng}/logins`)).body
   assert.deepEqual(slips.map((s) => s.studentId), [S.b.id])
-  assert.equal(slips[0].username, `demo-${S.b.code}`)
+  assert.match(slips[0].username, new RegExp(`^demo-${S.b.code}(-[a-z0-9]+)?$`))
   assert.deepEqual((await post(`/sections/${S.eng}/logins`)).body, [])
   const dad = (await call(ADMIN, "GET", `/students/${S.b.id}/logins`)).body.find((x) => x.kind === "guardian")
   const r = await post(`/people/${dad.personId}/login`, { method: "invite" })
@@ -72,6 +74,6 @@ test("class slips: only students without a login; phone-only parent can't get an
 })
 
 test("only the office creates logins", async () => {
-  assert.equal((await call(`demo-${S.a.code}`, "POST", `/people/${S.b.personId}/login`, { method: "slip" })).status, 403)
+  assert.equal((await call(S.aUser, "POST", `/people/${S.b.personId}/login`, { method: "slip" })).status, 403)
   assert.equal((await call("teacher@other.school", "POST", `/people/${S.b.personId}/login`, { method: "slip" })).status, 404)
 })
