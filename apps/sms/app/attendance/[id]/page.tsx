@@ -79,8 +79,9 @@ export default async function TakeAttendance({ params, searchParams }: { params:
                     <Link href={`/students/${s.studentId}`} className="font-medium hover:underline">
                       <bdi>{s.n.primary}</bdi>
                     </Link>
-                    <span className="ms-2 text-[13px] text-ink-muted tabular-nums" dir="ltr">
-                      {s.code}
+                    {/* margin on an outer span: a dir="ltr" span would put its "start" margin on the wrong side in RTL */}
+                    <span className="ms-2 text-[13px] text-ink-muted tabular-nums">
+                      <bdi dir="ltr">{s.code}</bdi>
                     </span>
                     {s.note && <span className="block text-[13px] text-ink-muted">{s.note}</span>}
                   </span>
