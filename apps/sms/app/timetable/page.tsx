@@ -32,7 +32,7 @@ export default async function Timetable({ searchParams }: { searchParams: Promis
   const candidates =
     office && current
       ? s.sections
-          .filter((x) => x.academicYearId === year?.id && x.gradeLevelId === current.gradeLevelId)
+          .filter((x) => x.academicYearId === year?.id && x.gradeLevelId === current.gradeLevelId && (x.subjectId || x.id === current.id))
           .map((x) => ({ id: x.id, label: x.subjectId ? `${subjects.get(x.subjectId)} · ${x.name}` : `${t("homeroom")} · ${x.name}` }))
       : undefined
 

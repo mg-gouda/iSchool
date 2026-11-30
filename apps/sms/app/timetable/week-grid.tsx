@@ -57,8 +57,12 @@ export async function WeekGrid({ bell, entries, candidates, highlight }: { bell:
                             </p>
                             {(e.teachers[0] || e.room) && (
                               <p className="truncate text-xs text-ink-muted">
-                                <bdi>{e.teachers.map((x) => (ar && x.nameAr) || x.name).join(", ")}</bdi>
-                                {e.room && <> · <bdi>{e.room}</bdi></>}
+                                {[e.teachers.map((x) => (ar && x.nameAr) || x.name).join(", "), e.room].filter(Boolean).map((part, i) => (
+                                  <span key={i}>
+                                    {i > 0 && " · "}
+                                    <bdi>{part}</bdi>
+                                  </span>
+                                ))}
                               </p>
                             )}
                           </div>

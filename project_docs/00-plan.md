@@ -38,7 +38,7 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 |---|---|---|
 | P0 | Foundation | monorepo, tenancy+RLS, Keycloak SSO/RBAC, audit, outbox, i18n/RTL, design system, CI. Login = compact glass form on black abstract blurred bg. |
 | P1 | SIS core | P1a academic setup ✅ · P1b students + guardians ✅ · P1c class rosters ✅ · P1d CSV import ✅ · P1e staff logins ✅ |
-| P2 | Daily ops | P2a attendance ✅ · P2b timetable · P2c guardian notices ✅ (SMS provider pending) |
+| P2 | Daily ops | P2a attendance ✅ · P2b timetable ✅ · P2c guardian notices ✅ (SMS provider pending) |
 | P3 | LMS core | auto-provisioned courses, content, assignments, quizzes, grading |
 | P4 | Assessment loop | unified gradebook, report cards, transcripts |
 | P5 | Money | fees, invoices, online pay, sibling/other discounts |
@@ -72,3 +72,4 @@ Next.js 16 + Tailwind 4 · NestJS 11 + Drizzle + Postgres 16 · Redis/BullMQ · 
 - 2026-11-30: P2a attendance: daily per homeroom (`sms.attendance`, one mark per student/class/day). Class teacher or school staff record; re-saving corrects. No future dates / outside the year. `attendance.recorded` lists absent/late persons for P2c guardian notices. Per-period attendance waits for timetables (P2b).
 - 2026-11-30: P2c guardian notices. First real outbox consumer: `attendance.recorded` reconciles notices for that class/day from current marks (create missing, cancel stale pending, reopen on re-mark). Grace window `NOTIFY_DELAY_MINUTES` (default 10) so teacher corrections cancel before parents see anything. One notice per guardian/student/day/kind/channel. SMS if the guardian has a phone, else email; school's language. Sender polls `sms.claim_notifications()` (security definer: only cross-tenant path), 5 attempts with backoff, stuck-row recovery. Office sees a per-day delivery log; student page shows messages.
 - OPEN (owner): pick the SMS / WhatsApp provider (e.g. Cequens, Victory Link, Twilio, WhatsApp Business Cloud API) and provide credentials. Until then `SMS_DRIVER=dev` delivers SMS into Mailpit; in production unset → SMS notices fail visibly in the log.
+- 2026-11-30: P2b timetable (manual builder, no auto-scheduling). Bell schedule per school (`sms.school_week` days, default Sun–Thu; `sms.period` with times). Classes placed per weekday × period (`sms.schedule_entry`); the API refuses closed days and names teacher / shared-student / room clashes within the academic year. Views: a homeroom's week (its students' classes), a student's week, a teacher's "My week". Editing the bell keeps period ids; removing a period in use is refused. Next: per-period attendance can build on this.
