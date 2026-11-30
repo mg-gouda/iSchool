@@ -6,7 +6,7 @@ import { z } from "zod"
 import { canEditStudents, CurrentAuth, type Auth } from "../auth/auth"
 import { optionalText, parse, text } from "../common/validate"
 import { withTenant, type Tx } from "../db/client"
-import { academicYear, enrollment, gradeLevel, person, section, subject } from "../db/schema/core"
+import { academicYear, enrollment, gradeLevel, guardianLink, person, section, subject } from "../db/schema/core"
 import { course } from "../db/schema/lms"
 import { OutboxService, type OutboxEvent } from "../outbox/outbox"
 
@@ -29,10 +29,19 @@ export class CoursesService implements OnModuleInit {
   }
 }
 
-export type CourseRole = "teacher" | "student" | "office"
+export type CourseRole = "teacher" | "student" | "guardian" | "office"
 const active = (role: string) => and(eq(enrollment.role, role), isNull(enrollment.endsOn))
 
-// The caller's relation to a course; null = no access. Students only once it's published.
+// The caller's children enrolled (active) in a section: what makes a parent able to see that course.
+const childrenIn = (tx: Tx, guardianId: string, sectionIds: string[]) =>
+  tx
+    .select({ sectionId: enrollment.sectionId, name: person.fullName, nameAr: person.fullNameAr })
+    .from(guardianLink)
+    .innerJoin(enrollment, and(eq(enrollment.personId, guardianLink.studentId), active("student")))
+    .innerJoin(person, eq(person.id, guardianLink.studentId))
+    .where(and(eq(guardianLink.guardianId, guardianId), sectionIds.length ? inArray(enrollment.sectionId, sectionIds) : undefined))
+
+// The caller's relation to a course; null = no access. Students and parents only once it's published.
 export async function courseAccess(tx: Tx, auth: Auth, courseId: string) {
   const [row] = await tx
     .select({ course, section, schoolId: academicYear.schoolId, year: academicYear.name, grade: gradeLevel.name, subject })
@@ -47,15 +56,21 @@ export async function courseAccess(tx: Tx, auth: Auth, courseId: string) {
     .select({ role: enrollment.role })
     .from(enrollment)
     .where(and(eq(enrollment.sectionId, row.section.id), eq(enrollment.personId, auth.personId), isNull(enrollment.endsOn)))
-  const role: CourseRole | null = mine?.role === "teacher" ? "teacher" : canEditStudents(auth, row.schoolId) ? "office" : mine?.role === "student" && row.course.published ? "student" : null
+  const parentOf = !mine && row.course.published ? await childrenIn(tx, auth.personId, [row.section.id]) : []
+  const role: CourseRole | null =
+    mine?.role === "teacher" ? "teacher"
+    : canEditStudents(auth, row.schoolId) ? "office"
+    : mine?.role === "student" && row.course.published ? "student"
+    : parentOf.length ? "guardian"
+    : null
   if (!role) throw new NotFoundException("Course not found")
-  return { ...row, role, canEdit: role !== "student" }
+  return { ...row, role, canEdit: role === "teacher" || role === "office" }
 }
 
 const editBody = z.object({ title: text(120), titleAr: optionalText(120), description: optionalText(2000), published: z.boolean() }).partial()
 
 // Courses with their teachers + student counts, for list views.
-async function summaries(tx: Tx, courseIds: string[], roles: Map<string, CourseRole>) {
+async function summaries(tx: Tx, courseIds: string[], roles: Map<string, CourseRole>, children: { sectionId: string; name: string; nameAr: string | null }[] = []) {
   if (!courseIds.length) return []
   const rows = await tx
     .select({ id: course.id, title: course.title, titleAr: course.titleAr, published: course.published, sectionId: section.id, section: section.name, grade: gradeLevel.name, ordinal: gradeLevel.ordinal, year: academicYear.name, subjectCode: subject.code, subjectName: subject.name, subjectNameAr: subject.nameAr })
@@ -76,6 +91,8 @@ async function summaries(tx: Tx, courseIds: string[], roles: Map<string, CourseR
     role: roles.get(r.id)!,
     teachers: teachers.filter((t) => t.sectionId === r.sectionId).map(({ name, nameAr }) => ({ name, nameAr })),
     students: sizes.find((x) => x.sectionId === r.sectionId)?.n ?? 0,
+    // for parents: which of their children takes this course
+    children: children.filter((c) => c.sectionId === r.sectionId).map(({ name, nameAr }) => ({ name, nameAr })),
   }))
 }
 
@@ -93,6 +110,12 @@ export class CoursesController {
         .innerJoin(course, eq(course.sectionId, enrollment.sectionId))
         .where(and(eq(enrollment.personId, auth.personId), isNull(enrollment.endsOn)))
       for (const m of mine) if (m.role === "teacher" || m.published) roles.set(m.id, m.role === "teacher" ? "teacher" : "student")
+      // Parents: published courses their children take.
+      const kids = await childrenIn(tx, auth.personId, [])
+      const kidCourses = kids.length
+        ? await tx.select({ id: course.id, sectionId: course.sectionId }).from(course).where(and(inArray(course.sectionId, [...new Set(kids.map((k) => k.sectionId))]), eq(course.published, true)))
+        : []
+      for (const c of kidCourses) if (!roles.has(c.id)) roles.set(c.id, "guardian")
       if (q.school) {
         if (!canEditStudents(auth, q.school)) throw new ForbiddenException()
         const today = new Date().toISOString().slice(0, 10)
@@ -104,7 +127,7 @@ export class CoursesController {
           .where(and(eq(academicYear.schoolId, q.school), sql`${academicYear.startsOn} <= ${today} and ${academicYear.endsOn} >= ${today}`))
         for (const c of all) if (!roles.has(c.id)) roles.set(c.id, "office")
       }
-      return summaries(tx, [...roles.keys()], roles)
+      return summaries(tx, [...roles.keys()], roles, kids)
     })
   }
 
@@ -112,7 +135,7 @@ export class CoursesController {
   detail(@CurrentAuth() auth: Auth, @Param("id", ParseUUIDPipe) id: string) {
     return withTenant(auth, async (tx) => {
       const a = await courseAccess(tx, auth, id)
-      const [summary] = await summaries(tx, [id], new Map([[id, a.role]]))
+      const [summary] = await summaries(tx, [id], new Map([[id, a.role]]), a.role === "guardian" ? await childrenIn(tx, auth.personId, [a.section.id]) : [])
       // Class list for teachers and the office; students don't see classmates' details here.
       const students = a.canEdit
         ? await tx

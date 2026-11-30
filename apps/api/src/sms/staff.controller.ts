@@ -4,7 +4,7 @@ import { BadRequestException, Body, ConflictException, Controller, ForbiddenExce
 import { and, asc, eq, inArray, notInArray } from "drizzle-orm"
 import { z } from "zod"
 import { assertManageSchool, assertViewSchool, CurrentAuth, type Auth } from "../auth/auth"
-import { createUser, deleteUser, getUser, logoutUser, sendInvite, setEnabled } from "../common/keycloak"
+import { createUser, deleteUser, getUser, loginStatus as statusOf, logoutUser, sendInvite, setEnabled } from "../common/keycloak"
 import { blank, optionalText, parse, phone, text } from "../common/validate"
 import { withTenant, type Tx } from "../db/client"
 import { account, person, roleAssignment, school } from "../db/schema/core"
@@ -30,8 +30,6 @@ async function staffRoles(tx: Tx, schoolId: string, personId: string) {
   return rows.map((r) => r.role)
 }
 
-type LoginStatus = "none" | "invited" | "active" | "disabled"
-const statusOf = (u: Awaited<ReturnType<typeof getUser>>): LoginStatus => (!u ? "none" : !u.enabled ? "disabled" : u.requiredActions.length ? "invited" : "active")
 
 @Controller("schools/:id/staff")
 export class StaffController {

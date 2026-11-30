@@ -9,13 +9,14 @@ import { OutboxService } from "./outbox/outbox"
 import { AcademicController } from "./sms/academic.controller"
 import { AttendanceController } from "./sms/attendance.controller"
 import { ImportController } from "./sms/import.controller"
+import { LoginsController } from "./sms/logins.controller"
 import { RostersController } from "./sms/rosters.controller"
 import { StaffController } from "./sms/staff.controller"
 import { StudentsController } from "./sms/students.controller"
 import { TimetableController } from "./sms/timetable.controller"
 
 @Module({
-  controllers: [HealthController, MeController, AcademicController, StudentsController, RostersController, ImportController, StaffController, AttendanceController, NotificationsController, TimetableController, CoursesController],
+  controllers: [HealthController, MeController, AcademicController, StudentsController, RostersController, ImportController, StaffController, AttendanceController, NotificationsController, TimetableController, CoursesController, LoginsController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }, OutboxService, NotificationsService, CoursesService],
   exports: [OutboxService],
 })

@@ -50,3 +50,13 @@ export async function loginFor(db, tenantId, personId, email) {
   const sub = res.headers.get("location").split("/").pop()
   await db`insert into core.account (tenant_id, person_id, keycloak_sub) values (${tenantId}, ${personId}, ${sub})`
 }
+
+// DEV ONLY: do what a first sign-in does (replace the temporary password) for a username-based login.
+export async function finishFirstLogin(username, password = "dev") {
+  const KC = process.env.KEYCLOAK_URL
+  const t = (await (await fetch(`${KC}/realms/master/protocol/openid-connect/token`, { method: "POST", body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", username: "admin", password: "admin" }) })).json()).access_token
+  const h = { authorization: `Bearer ${t}`, "content-type": "application/json" }
+  const [u] = await (await fetch(`${KC}/admin/realms/ischool/users?exact=true&username=${encodeURIComponent(username)}`, { headers: h })).json()
+  await fetch(`${KC}/admin/realms/ischool/users/${u.id}`, { method: "PUT", headers: h, body: JSON.stringify({ requiredActions: [] }) })
+  await fetch(`${KC}/admin/realms/ischool/users/${u.id}/reset-password`, { method: "PUT", headers: h, body: JSON.stringify({ type: "password", value: password, temporary: false }) })
+}

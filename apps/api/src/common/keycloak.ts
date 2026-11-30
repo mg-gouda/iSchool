@@ -33,16 +33,25 @@ async function admin(method: string, path: string, body?: unknown) {
   return res
 }
 
-export type KcUser = { id: string; email?: string; enabled: boolean; emailVerified: boolean; requiredActions: string[] }
+export type KcUser = { id: string; username: string; email?: string; enabled: boolean; emailVerified: boolean; requiredActions: string[] }
+export type LoginStatus = "none" | "invited" | "active" | "disabled"
+// invited = hasn't finished first sign-in (invitation link or temporary password not used yet)
+export const loginStatus = (u: KcUser | null): LoginStatus => (!u ? "none" : !u.enabled ? "disabled" : u.requiredActions.length ? "invited" : "active")
 
-// Invited = must still set a password / verify email. Locale picks the language of Keycloak's emails and pages.
-export async function createUser(u: { email: string; fullName: string; locale: string }): Promise<string> {
+// Email users (invited) must set a password + verify the email. Username-only users (login slips, no email)
+// get a temporary password instead and must replace it at first sign-in.
+export async function createUser(u: { email?: string | null; username?: string; fullName: string; locale: string }): Promise<string> {
   const [firstName, ...rest] = u.fullName.trim().split(/\s+/)
   const res = await admin("POST", "/users", {
-    username: u.email, email: u.email, firstName, lastName: rest.join(" ") || firstName, enabled: true, emailVerified: false,
-    requiredActions: ["UPDATE_PASSWORD", "VERIFY_EMAIL"], attributes: { locale: [u.locale] },
+    username: (u.username ?? u.email)!.toLowerCase(), email: u.email ?? undefined, firstName, lastName: rest.join(" ") || firstName, enabled: true, emailVerified: false,
+    requiredActions: u.email && !u.username ? ["UPDATE_PASSWORD", "VERIFY_EMAIL"] : ["UPDATE_PASSWORD"], attributes: { locale: [u.locale] },
   })
   return res.headers.get("location")!.split("/").pop()!
+}
+
+// One-time password for a login slip. Keycloak marks it temporary, so the first sign-in demands a new one.
+export async function setTemporaryPassword(id: string, password: string) {
+  await admin("PUT", `/users/${id}/reset-password`, { type: "password", value: password, temporary: true })
 }
 
 // Emails a one-time link (valid per realm `actionTokenGeneratedByAdminLifespan`) that lands back on the app after.
@@ -62,4 +71,13 @@ export const setEnabled = (id: string, enabled: boolean) => admin("PUT", `/users
 export const deleteUser = (id: string) => admin("DELETE", `/users/${id}`).catch(() => undefined)
 export async function logoutUser(id: string) {
   await admin("POST", `/users/${id}/logout`).catch(() => undefined)
+}
+
+// Readable one-time passwords for printed slips: no 0/O/1/l/I, two groups of four (≈ 47 bits).
+export function slipPassword() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+  const limit = 256 - (256 % alphabet.length) // reject bytes above this so every character is equally likely
+  const chars: string[] = []
+  while (chars.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < limit && chars.length < 8) chars.push(alphabet[b % alphabet.length])
+  return `${chars.slice(0, 4).join("")}-${chars.slice(4).join("")}`
 }
