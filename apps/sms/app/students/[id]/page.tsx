@@ -14,6 +14,8 @@ import { addGuardian, editStudent, removeGuardian } from "../actions"
 import { NoticeRow, type Notice } from "../../notices/notice-row"
 import { WeekGrid, type Bell, type Entry } from "../../timetable/week-grid"
 import { GuardianFields, StudentFields, statusTone } from "../fields"
+import { createLogin } from "../login-actions"
+import { Logins } from "../logins"
 
 type Person = { fullName: string; fullNameAr: string | null; nationalId: string | null; birthDate: string | null; gender: "male" | "female" | null }
 type Detail = {
@@ -42,6 +44,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     getTranslations("students"), getTranslations("classes"), getTranslations("attendance"), getFormatter(), getLocale(), currentUser(), smsNav(), me(),
     api<Detail>(`/students/${id}`), api<Attendance>(`/students/${id}/attendance`),
   ])
+  type LoginRow = { personId: string; fullName: string; fullNameAr: string | null; kind: "student" | "guardian"; relation: string | null; email: string | null; login: "none" | "invited" | "active" | "disabled"; username: string | null }
+  const [tl, loginRows] = canEditStudents(m.roles, s.schoolId) ? await Promise.all([getTranslations("logins"), api<LoginRow[]>(`/students/${id}/logins`)]) : [null, []]
+  const loginPeople = await Promise.all(loginRows.map(async (p) => ({ ...p, name: (await names(p.fullName, p.fullNameAr)).primary })))
+  const schoolName = (await api<{ id: string; name: string; nameAr: string | null }[]>("/schools")).find((x) => x.id === s.schoolId)
   const [tn, tt, notices, week] = await Promise.all([
     getTranslations("notices"), getTranslations("timetable"), api<Notice[]>(`/students/${id}/notifications`),
     api<Bell & { entries: Entry[] }>(`/schools/${s.schoolId}/timetable?student=${id}`),
@@ -238,6 +244,19 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           </section>
         </div>
       </div>
+
+      {tl && (
+        <section className="mt-10 max-w-3xl">
+          <h2 className="mb-1 text-base font-semibold">{tl("title")}</h2>
+          <p className="mb-3 max-w-[65ch] text-ink-muted">{tl("hint")}</p>
+          <Logins
+            people={loginPeople}
+            school={(locale === "ar" && schoolName?.nameAr) || schoolName?.name || ""}
+            url={process.env.LMS_URL ?? "http://localhost:3201"}
+            action={createLogin.bind(null, id, Object.fromEntries(loginPeople.map((p) => [p.personId, p.name])))}
+          />
+        </section>
+      )}
 
       <section className="mt-10">
         <h2 className="mb-3 text-base font-semibold">{tt("studentTitle")}</h2>

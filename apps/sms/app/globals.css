@@ -1,3 +1,10 @@
 @import "tailwindcss";
 @import "@ischool/ui/theme.css";
 @source "../../../packages/ui/src";
+
+/* Login slips: print only the slips, nothing else on the page. */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; padding: 0; }
+}

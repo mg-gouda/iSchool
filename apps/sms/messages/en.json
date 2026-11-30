@@ -393,5 +393,38 @@
     "periodInUse": "A period you removed still has classes placed in it. Move them first.",
     "studentTitle": "Weekly timetable",
     "studentEmpty": "Not in any timetabled class yet."
+  },
+  "logins": {
+    "title": "Logins",
+    "hint": "Give the student and their parents a way into Learning. People with an email get an invitation; anyone else gets a printed login slip with a one-time password.",
+    "student": "Student",
+    "relation": {
+      "father": "Father",
+      "mother": "Mother",
+      "guardian": "Guardian"
+    },
+    "status": {
+      "none": "No login",
+      "invited": "Not signed in yet",
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "invite": "Send invitation",
+    "resend": "Resend invitation",
+    "slip": "Make login slip",
+    "resetPassword": "Reset password (new slip)",
+    "inviteSent": "Invitation sent to {email}.",
+    "noEmail": "No email address. Make a login slip instead.",
+    "slipReady": "Print or hand over this slip now. The one-time password is shown only once.",
+    "print": "Print slip",
+    "address": "Sign in at",
+    "username": "Username",
+    "password": "One-time password",
+    "slipNote": "You'll choose your own password the first time you sign in.",
+    "classSlipsTitle": "Student logins",
+    "classSlips": "Make login slips for this class",
+    "classSlipsHint": "Creates logins for students in this class who don't have one yet, ready to print and cut out.",
+    "allHaveLogins": "Every student in this class already has a login.",
+    "printN": "Print {n, plural, one {# slip} other {# slips}}"
   }
 }

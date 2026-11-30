@@ -12,7 +12,8 @@
     "emptyAll": "كل فصل مادة يُنشأ في إدارة المدرسة يحصل على مقرر هنا تلقائياً.",
     "students": "{n, plural, one {طالب واحد} two {طالبان} few {# طلاب} many {# طالباً} other {# طالب}}",
     "draft": "مسودة",
-    "youTeach": "تدرّسه"
+    "youTeach": "تدرّسه",
+    "forChild": "لـ {name}"
   },
   "course": {
     "back": "المقررات",

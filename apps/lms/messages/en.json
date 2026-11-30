@@ -12,7 +12,8 @@
     "emptyAll": "Each subject class set up in School Management gets a course here automatically.",
     "students": "{n, plural, one {# student} other {# students}}",
     "draft": "Draft",
-    "youTeach": "You teach"
+    "youTeach": "You teach",
+    "forChild": "For {name}"
   },
   "course": {
     "back": "Courses",

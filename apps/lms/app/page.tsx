@@ -10,7 +10,8 @@ import { currentUser, lmsNav, me, officeSchools } from "./shell"
 export type CourseSummary = {
   id: string; title: string; titleAr: string | null; published: boolean; section: string; grade: string; ordinal: number; year: string
   subjectCode: string | null; subjectName: string | null; subjectNameAr: string | null
-  role: "teacher" | "student" | "office"; teachers: { name: string; nameAr: string | null }[]; students: number
+  role: "teacher" | "student" | "guardian" | "office"; teachers: { name: string; nameAr: string | null }[]; students: number
+  children: { name: string; nameAr: string | null }[]
 }
 
 // My courses (teach / take). Office users can switch to every course of their school.
@@ -61,8 +62,9 @@ export default async function Courses({ searchParams }: { searchParams: Promise<
                     )}
                   </span>
                 </span>
-                {c.role !== "student" && <span className="text-[13px] text-ink-muted tabular-nums">{t("students", { n: c.students })}</span>}
-                {c.role !== "student" && !c.published && <Badge tone="warning">{t("draft")}</Badge>}
+                {c.role === "guardian" && <Badge>{t("forChild", { name: c.children.map((k) => (ar && k.nameAr) || k.name).join(ar ? "، " : ", ") })}</Badge>}
+                {(c.role === "teacher" || c.role === "office") && <span className="text-[13px] text-ink-muted tabular-nums">{t("students", { n: c.students })}</span>}
+                {(c.role === "teacher" || c.role === "office") && !c.published && <Badge tone="warning">{t("draft")}</Badge>}
                 {c.role === "teacher" && <Badge>{t("youTeach")}</Badge>}
                 <ChevronRight className="size-4 text-ink-muted rtl:-scale-x-100" aria-hidden />
               </Link>

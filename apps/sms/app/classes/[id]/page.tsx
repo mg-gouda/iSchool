@@ -6,7 +6,9 @@ import { ArrowLeft, UserPlus, X } from "lucide-react"
 import Link from "next/link"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import { canEditStudents, currentUser, me, names, smsNav } from "../../shell"
+import { classSlips } from "../../students/login-actions"
 import { assignTeacher, enrollGrade, enrollSelected, removeFromClass, unassignTeacher } from "../actions"
+import { ClassSlips } from "../class-slips"
 import { Select } from "@ischool/ui/select"
 
 type Student = { id: string; code: string; fullName: string; fullNameAr: string | null; since?: string | null }
@@ -25,6 +27,8 @@ export default async function ClassRoster({ params }: { params: Promise<{ id: st
   const { id } = await params
   const [t, format, locale, user, nav, m, r] = await Promise.all([getTranslations("classes"), getFormatter(), getLocale(), currentUser(), smsNav(), me(), api<Roster>(`/sections/${id}`)])
   const canEdit = canEditStudents(m.roles, r.schoolId)
+  const [tl, schools] = await Promise.all([getTranslations("logins"), api<{ id: string; name: string; nameAr: string | null }[]>("/schools")])
+  const schoolRow = schools.find((x) => x.id === r.schoolId)
   const [eligible, staff] = canEdit ? await Promise.all([api<Student[]>(`/sections/${id}/eligible`), api<Staff[]>(`/schools/${r.schoolId}/staff`)]) : [[], []]
   const assignable = staff.filter((s) => s.roles.includes("teacher") && !r.teachers.some((x) => x.personId === s.personId))
   const teachers = await Promise.all(r.teachers.map(async (x) => ({ ...x, n: await names(x.fullName, x.fullNameAr) })))
@@ -146,6 +150,13 @@ export default async function ClassRoster({ params }: { params: Promise<{ id: st
           </section>
         )}
       </div>
+
+      {canEdit && (
+        <section className="mt-10">
+          <h2 className="mb-2 text-base font-semibold">{tl("classSlipsTitle")}</h2>
+          <ClassSlips action={classSlips.bind(null, id)} school={(locale === "ar" && schoolRow?.nameAr) || schoolRow?.name || ""} url={process.env.LMS_URL ?? "http://localhost:3201"} />
+        </section>
+      )}
     </AppShell>
   )
 }
