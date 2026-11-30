@@ -4,7 +4,7 @@ import { apiSend } from "@ischool/auth/server"
 import type { FormState } from "@ischool/ui/action-form"
 import { getTranslations } from "next-intl/server"
 import { revalidatePath } from "next/cache"
-import { failure, str, type Describe } from "../lib/form-state"
+import { failure, str, type Describe } from "@ischool/ui/form-state"
 
 const ids: Record<string, string> = { fullName: "st-fullName", fullNameAr: "st-fullNameAr", email: "st-email", phone: "st-phone", roles: "st-role-teacher" }
 

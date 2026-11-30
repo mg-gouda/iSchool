@@ -4,7 +4,7 @@ import { apiSend } from "@ischool/auth/server"
 import type { FormState } from "@ischool/ui/action-form"
 import { getTranslations } from "next-intl/server"
 import { revalidatePath } from "next/cache"
-import { failure, str } from "../lib/form-state"
+import { failure, str } from "@ischool/ui/form-state"
 
 type Conflict = { type: "teacher" | "students" | "room"; section: string; detail: string }
 

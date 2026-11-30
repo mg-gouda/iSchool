@@ -8,12 +8,14 @@
     "./cn": "./src/cn.ts",
     "./i18n": "./src/i18n.ts",
     "./locale-route": "./src/locale-route.ts",
+    "./form-state": "./src/form-state.ts",
     "./*": "./src/*.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ischool/auth": "workspace:*",
     "lucide-react": "1.55.0",
     "next-intl": "4.14.9"
   },

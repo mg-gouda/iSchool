@@ -165,6 +165,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@ischool/auth':
+        specifier: workspace:*
+        version: link:../auth
       lucide-react:
         specifier: 1.55.0
         version: 1.55.0(@types/react@19.3.0)(react@19.3.0)

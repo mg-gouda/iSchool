@@ -5,7 +5,7 @@ import type { FormState } from "@ischool/ui/action-form"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
-import { failure, str, type Describe } from "../lib/form-state"
+import { failure, str, type Describe } from "@ischool/ui/form-state"
 
 const studentIds: Record<string, string> = {
   fullName: "s-fullName", fullNameAr: "s-fullNameAr", nationalId: "s-nationalId", birthDate: "s-birthDate",

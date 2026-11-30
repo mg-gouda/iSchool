@@ -1,5 +1,6 @@
+// Shared by SMS + LMS server actions: API failure → translated FormState.
 import type { ApiIssue, ApiResult } from "@ischool/auth/server"
-import type { FormState } from "@ischool/ui/action-form"
+import type { FormState } from "./action-form"
 import { getTranslations } from "next-intl/server"
 
 // Maps an API issue path ("guardians.0.phone") to the form control id + its translated label.

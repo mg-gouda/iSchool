@@ -1,8 +1,38 @@
 {
-  "nav": { "overview": "Overview" },
-  "home": {
-    "welcome": "Welcome, {name}",
+  "nav": {
+    "courses": "Courses"
+  },
+  "courses": {
+    "title": "My courses",
+    "allTitle": "All courses",
+    "mine": "My courses",
+    "all": "All courses",
     "emptyTitle": "No courses yet",
-    "emptyBody": "Courses are created automatically when classes are set up in School Management, with students already enrolled."
+    "emptyBody": "Your courses appear here as soon as School Management puts you in a class, as a teacher or a student.",
+    "emptyAll": "Each subject class set up in School Management gets a course here automatically.",
+    "students": "{n, plural, one {# student} other {# students}}",
+    "draft": "Draft",
+    "youTeach": "You teach"
+  },
+  "course": {
+    "back": "Courses",
+    "published": "Published",
+    "draft": "Draft",
+    "publish": "Publish course",
+    "unpublish": "Unpublish",
+    "draftHint": "Students can't see this course until it's published. Add its description first, then publish when it's ready.",
+    "about": "About this course",
+    "noDescription": "No description yet.",
+    "noDescriptionEdit": "No description yet. Add one so students know what to expect.",
+    "taughtBy": "Taught by",
+    "edit": "Edit details",
+    "titleEn": "Title (English)",
+    "titleAr": "Title (Arabic)",
+    "description": "Description",
+    "save": "Save",
+    "saved": "Saved.",
+    "classList": "Class list",
+    "noStudents": "No students in this class yet.",
+    "rosterHint": "The class list comes from School Management; change it there."
   }
 }

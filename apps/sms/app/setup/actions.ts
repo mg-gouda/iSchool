@@ -3,7 +3,7 @@
 import { apiSend } from "@ischool/auth/server"
 import type { FormState } from "@ischool/ui/action-form"
 import { revalidatePath } from "next/cache"
-import { failure, str } from "../lib/form-state"
+import { failure, str } from "@ischool/ui/form-state"
 
 async function send(path: string, body: unknown): Promise<FormState> {
   const res = await apiSend("POST", path, body)
