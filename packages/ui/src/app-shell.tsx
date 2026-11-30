@@ -45,7 +45,8 @@ async function Sidebar({ app, nav, user }: { app: App; nav: NavItem[]; user: She
       </nav>
 
       <div className="mt-auto flex flex-col gap-3">
-        {appUrl(other) && (
+        {/* Cross-app link is for staff; students and parents only use the LMS. */}
+        {appUrl(other) && user.roles.some((r) => ["tenant_admin", "school_admin", "staff", "teacher"].includes(r)) && (
           <a href={appUrl(other)} className="flex items-center gap-1.5 px-2.5 text-[13px] text-ink-muted hover:text-ink">
             {t("shell.openOther", { app: t(`shell.apps.${other}`) })}
             <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
