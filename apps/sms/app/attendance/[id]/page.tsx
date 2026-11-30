@@ -107,7 +107,12 @@ export default async function TakeAttendance({ params, searchParams }: { params:
               )
             })}
           </ul>
-          {editable && <SubmitButton className="w-fit">{d.taken ? t("update") : t("save")}</SubmitButton>}
+          {editable && (
+            <div className="flex flex-col gap-1.5">
+              <SubmitButton className="w-fit">{d.taken ? t("update") : t("save")}</SubmitButton>
+              <p className="text-[13px] text-ink-muted">{t("noticeHint", { minutes: Number(process.env.NOTIFY_DELAY_MINUTES ?? 10) })}</p>
+            </div>
+          )}
         </ActionForm>
       )}
     </AppShell>

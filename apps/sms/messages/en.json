@@ -5,7 +5,8 @@
     "students": "Students",
     "classes": "Classes",
     "staff": "Staff",
-    "attendance": "Attendance"
+    "attendance": "Attendance",
+    "notices": "Notices"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -312,6 +313,36 @@
     "summaryTitle": "Attendance this year",
     "summary": "{absent} absent · {late} late · {excused} excused",
     "recent": "Recent absences and lates",
-    "none": "No absences or lates recorded."
+    "none": "No absences or lates recorded.",
+    "noticeHint": "Guardians of absent or late students get a message {minutes} minutes after you save, so you can still fix a mistake."
+  },
+  "notices": {
+    "title": "Notices to guardians",
+    "hint": "When attendance marks a student absent or late, each guardian gets a message {minutes} minutes later. If the mark is corrected before then, the message is cancelled.",
+    "emptyTitle": "No notices on this day",
+    "emptyBody": "Messages appear here as soon as attendance records an absence or a late arrival.",
+    "to": "To",
+    "channel": {
+      "sms": "SMS",
+      "email": "Email"
+    },
+    "status": {
+      "pending": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "sentAt": "Sent {time}",
+    "dueAt": "Will send {time}",
+    "wasDue": "Was due {time}",
+    "count": {
+      "sent": "{n} sent",
+      "pending": "{n} scheduled",
+      "failed": "{n} failed",
+      "cancelled": "{n} cancelled"
+    },
+    "studentTitle": "Messages to guardians",
+    "studentEmpty": "No messages sent about this student yet."
   }
 }

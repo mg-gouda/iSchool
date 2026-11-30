@@ -1,6 +1,6 @@
 import { api } from "@ischool/auth/server"
 import type { NavItem, ShellUser } from "@ischool/ui/app-shell"
-import { ClipboardCheck, IdCard, Layers, LayoutGrid, Settings2, Users } from "lucide-react"
+import { BellRing, ClipboardCheck, IdCard, Layers, LayoutGrid, Settings2, Users } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 import { cache } from "react"
 
@@ -40,13 +40,17 @@ export async function names(en: string, ar: string | null) {
   return isAr && ar ? { primary: ar, secondary: en } : { primary: en, secondary: ar }
 }
 
+// School office = anyone who can edit student records somewhere (registrars, admins).
+const isOffice = (roles: Assignment[]) => roles.some((r) => ["tenant_admin", "school_admin", "staff"].includes(r.role))
+
 export async function smsNav(): Promise<NavItem[]> {
-  const t = await getTranslations("nav")
+  const [t, m] = await Promise.all([getTranslations("nav"), me()])
   return [
     { href: "/", label: t("overview"), icon: <LayoutGrid /> },
     { href: "/attendance", label: t("attendance"), icon: <ClipboardCheck /> },
     { href: "/students", label: t("students"), icon: <Users /> },
     { href: "/classes", label: t("classes"), icon: <Layers /> },
+    ...(isOffice(m.roles) ? [{ href: "/notices", label: t("notices"), icon: <BellRing /> }] : []),
     { href: "/staff", label: t("staff"), icon: <IdCard /> },
     { href: "/setup", label: t("setup"), icon: <Settings2 /> },
   ]
