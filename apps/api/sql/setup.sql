@@ -31,3 +31,6 @@ language sql stable security definer set search_path = core as $$
 $$;
 revoke all on function core.resolve_account(text) from public;
 grant execute on function core.resolve_account(text) to ischool_app;
+
+-- Notification sender: cross-tenant claim of due rows (security definer, see migration 0005).
+grant execute on function sms.claim_notifications(int) to ischool_app;
