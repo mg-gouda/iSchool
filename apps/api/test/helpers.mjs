@@ -40,3 +40,13 @@ export async function activate(to) {
   await fetch(`${process.env.KEYCLOAK_URL}/admin/realms/ischool/users/${u.id}/reset-password`, { method: "PUT", headers: h, body: JSON.stringify({ type: "password", value: "dev", temporary: false }) })
 }
 
+
+// DEV ONLY until student logins exist (P3d): give a person a Keycloak login directly and link it.
+export async function loginFor(db, tenantId, personId, email) {
+  const KC = process.env.KEYCLOAK_URL
+  const t = (await (await fetch(`${KC}/realms/master/protocol/openid-connect/token`, { method: "POST", body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", username: "admin", password: "admin" }) })).json()).access_token
+  const h = { authorization: `Bearer ${t}`, "content-type": "application/json" }
+  const res = await fetch(`${KC}/admin/realms/ischool/users`, { method: "POST", headers: h, body: JSON.stringify({ username: email, email, firstName: "Test", lastName: "Student", enabled: true, emailVerified: true, credentials: [{ type: "password", value: "dev", temporary: false }] }) })
+  const sub = res.headers.get("location").split("/").pop()
+  await db`insert into core.account (tenant_id, person_id, keycloak_sub) values (${tenantId}, ${personId}, ${sub})`
+}

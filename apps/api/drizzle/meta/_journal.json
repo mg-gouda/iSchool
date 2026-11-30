@@ -57,6 +57,13 @@
       "when": 1796064797332,
       "tag": "0007_attendance_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796065292626,
+      "tag": "0008_lms_courses",
+      "breakpoints": true
     }
   ]
 }

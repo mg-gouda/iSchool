@@ -11,7 +11,7 @@ end $$;
 do $$
 declare s text;
 begin
-  foreach s in array array['core', 'sms'] loop
+  foreach s in array array['core', 'sms', 'lms'] loop
     execute format('grant usage on schema %I to ischool_app', s);
     execute format('grant select, insert, update, delete on all tables in schema %I to ischool_app', s);
     execute format('grant usage on all sequences in schema %I to ischool_app', s);
