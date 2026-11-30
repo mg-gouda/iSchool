@@ -11,9 +11,10 @@ import { ImportController } from "./sms/import.controller"
 import { RostersController } from "./sms/rosters.controller"
 import { StaffController } from "./sms/staff.controller"
 import { StudentsController } from "./sms/students.controller"
+import { TimetableController } from "./sms/timetable.controller"
 
 @Module({
-  controllers: [HealthController, MeController, AcademicController, StudentsController, RostersController, ImportController, StaffController, AttendanceController, NotificationsController],
+  controllers: [HealthController, MeController, AcademicController, StudentsController, RostersController, ImportController, StaffController, AttendanceController, NotificationsController, TimetableController],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }, OutboxService, NotificationsService],
   exports: [OutboxService],
 })

@@ -43,3 +43,13 @@ insert into core.subject (tenant_id, school_id, code, name, name_ar)
 select '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', c, n, a
 from (values ('ARAB', 'Arabic', 'اللغة العربية'), ('ENG', 'English', 'اللغة الإنجليزية'), ('MATH', 'Mathematics', 'الرياضيات'), ('SCI', 'Science', 'العلوم')) v(c, n, a)
 on conflict do nothing;
+
+-- Demo bell schedule: Sun–Thu, 7 × 45-min periods with a break after period 3.
+insert into sms.school_week (tenant_id, school_id, days)
+values ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '{0,1,2,3,4}')
+on conflict do nothing;
+
+insert into sms.period (tenant_id, school_id, name, starts_at, ends_at, ordinal)
+select '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'Period ' || o, s::time, e::time, o
+from (values (1, '08:00', '08:45'), (2, '08:50', '09:35'), (3, '09:40', '10:25'), (4, '10:45', '11:30'), (5, '11:35', '12:20'), (6, '12:25', '13:10'), (7, '13:15', '14:00')) v(o, s, e)
+on conflict do nothing;

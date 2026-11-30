@@ -43,6 +43,13 @@
       "when": 1796063816277,
       "tag": "0005_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796064213107,
+      "tag": "0006_timetable",
+      "breakpoints": true
     }
   ]
 }

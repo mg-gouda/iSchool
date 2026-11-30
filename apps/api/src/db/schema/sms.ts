@@ -1,5 +1,5 @@
 // SMS-owned data. People live in core.person; this adds what makes a person a student of a school.
-import { date, index, integer, pgSchema, text, timestamp, unique, uuid } from "drizzle-orm/pg-core"
+import { date, index, integer, pgSchema, smallint, text, time, timestamp, unique, uuid } from "drizzle-orm/pg-core"
 import { createdAt, gradeLevel, id, person, school, section, tenantId, tenantRls } from "./core"
 
 export const sms = pgSchema("sms")
@@ -58,3 +58,32 @@ export const notification = sms.table("notification", {
   index().on(t.status, t.sendAfter),
   tenantRls("notification"),
 ])
+
+// Bell schedule: which weekdays the school runs (0 = Sunday … 6 = Saturday) and its periods.
+export const schoolWeek = sms.table("school_week", {
+  id: id(),
+  schoolId: uuid("school_id").notNull().unique().references(() => school.id),
+  tenantId: tenantId(),
+  days: smallint("days").array().notNull(), // Egypt default: Sun–Thu
+}, () => [tenantRls("school_week")])
+
+export const period = sms.table("period", {
+  id: id(),
+  tenantId: tenantId(),
+  schoolId: uuid("school_id").notNull().references(() => school.id),
+  name: text("name").notNull(),
+  startsAt: time("starts_at").notNull(),
+  endsAt: time("ends_at").notNull(),
+  ordinal: integer("ordinal").notNull(),
+}, (t) => [unique().on(t.schoolId, t.ordinal), tenantRls("period")])
+
+// A class meets in one slot (weekday × period). Teacher / student / room clashes are checked in the API.
+export const scheduleEntry = sms.table("schedule_entry", {
+  id: id(),
+  tenantId: tenantId(),
+  sectionId: uuid("section_id").notNull().references(() => section.id),
+  weekday: smallint("weekday").notNull(),
+  periodId: uuid("period_id").notNull().references(() => period.id),
+  room: text("room"),
+  createdAt: createdAt(),
+}, (t) => [unique().on(t.sectionId, t.weekday, t.periodId), index().on(t.weekday, t.periodId), tenantRls("schedule_entry")])
