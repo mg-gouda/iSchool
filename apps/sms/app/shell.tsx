@@ -1,6 +1,6 @@
 import { api } from "@ischool/auth/server"
 import type { NavItem, ShellUser } from "@ischool/ui/app-shell"
-import { IdCard, Layers, LayoutGrid, Settings2, Users } from "lucide-react"
+import { ClipboardCheck, IdCard, Layers, LayoutGrid, Settings2, Users } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 import { cache } from "react"
 
@@ -44,6 +44,7 @@ export async function smsNav(): Promise<NavItem[]> {
   const t = await getTranslations("nav")
   return [
     { href: "/", label: t("overview"), icon: <LayoutGrid /> },
+    { href: "/attendance", label: t("attendance"), icon: <ClipboardCheck /> },
     { href: "/students", label: t("students"), icon: <Users /> },
     { href: "/classes", label: t("classes"), icon: <Layers /> },
     { href: "/staff", label: t("staff"), icon: <IdCard /> },

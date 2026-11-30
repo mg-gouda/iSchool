@@ -18,7 +18,7 @@ export type ApiIssue = { path: string; code: string; message: string }
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; message: string; issues?: ApiIssue[]; body?: Record<string, unknown> }
 
 // Writes: failures come back as data so forms can show them.
-export async function apiSend<T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
+export async function apiSend<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
   const res = await fetch(`${process.env.API_URL}/v1${path}`, {
     method,
     headers: { ...(await authHeader()), "content-type": "application/json" },

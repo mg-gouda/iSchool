@@ -22,6 +22,8 @@ type Detail = {
   classes: { id: string; name: string; year: string; subjectCode: string | null; subjectName: string | null; subjectNameAr: string | null }[]
 }
 
+type Attendance = { counts: Record<"present" | "absent" | "late" | "excused", number>; records: { date: string; status: "absent" | "late" | "excused"; note: string | null; section: string }[] }
+
 const Disclosure = ({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) => (
   <details className="mt-4">
     <summary className={cn(buttonClass({ variant: "secondary", size: "sm" }), "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
@@ -34,8 +36,9 @@ const Disclosure = ({ label, icon, children }: { label: string; icon?: ReactNode
 
 export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [t, tc, format, locale, user, nav, m, s] = await Promise.all([
-    getTranslations("students"), getTranslations("classes"), getFormatter(), getLocale(), currentUser(), smsNav(), me(), api<Detail>(`/students/${id}`),
+  const [t, tc, ta, format, locale, user, nav, m, s, att] = await Promise.all([
+    getTranslations("students"), getTranslations("classes"), getTranslations("attendance"), getFormatter(), getLocale(), currentUser(), smsNav(), me(),
+    api<Detail>(`/students/${id}`), api<Attendance>(`/students/${id}/attendance`),
   ])
   const { gradeLevels } = await api<{ gradeLevels: { id: string; name: string }[] }>(`/schools/${s.schoolId}/structure`)
   const canEdit = canEditStudents(m.roles, s.schoolId)
@@ -147,6 +150,24 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   <SubmitButton className="w-fit">{t("addGuardianSubmit")}</SubmitButton>
                 </ActionForm>
               </Disclosure>
+            )}
+          </section>
+
+          <section>
+            <h2 className="mb-1 text-base font-semibold">{ta("summaryTitle")}</h2>
+            <p className="mb-3 text-ink-muted">{ta("summary", att.counts)}</p>
+            {att.records.length ? (
+              <ul className="flex flex-col gap-1 text-[13px]">
+                {att.records.slice(0, 8).map((r) => (
+                  <li key={r.date + r.section} className="flex items-center gap-2">
+                    <Badge tone={r.status === "absent" ? "danger" : r.status === "late" ? "warning" : "neutral"}>{ta(`status.${r.status}`)}</Badge>
+                    <bdi>{format.dateTime(new Date(`${r.date}T12:00:00Z`), "date")}</bdi>
+                    {r.note && <span className="text-ink-muted">· {r.note}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[13px] text-ink-muted">{ta("none")}</p>
             )}
           </section>
 

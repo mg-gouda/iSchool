@@ -4,7 +4,8 @@
     "setup": "Setup",
     "students": "Students",
     "classes": "Classes",
-    "staff": "Staff"
+    "staff": "Staff",
+    "attendance": "Attendance"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -271,5 +272,46 @@
     "inviteSent": "Invitation sent to {email}.",
     "rolesSaved": "Roles saved.",
     "you": "you"
+  },
+  "attendance": {
+    "title": "Attendance",
+    "date": "Date",
+    "go": "Go",
+    "today": "Today",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "emptyTitle": "No homerooms to take attendance for",
+    "emptyBody": "Attendance is taken per homeroom. Create homeroom classes in Setup and add their students.",
+    "noYear": "No academic year covers this date.",
+    "progress": "{taken} of {total} homerooms have taken attendance.",
+    "yourClass": "Your class",
+    "students": "{n, plural, one {# student} other {# students}}",
+    "taken": "Taken",
+    "notTaken": "Not taken",
+    "absentN": "{n} absent",
+    "lateN": "{n} late",
+    "noStudents": "No students in this class yet.",
+    "hint": "Everyone starts as present. Tap the exceptions, then save.",
+    "markAll": "Mark all present",
+    "readOnly": "View only: attendance is taken by this class's teacher or the school office.",
+    "futureReadOnly": "This date is in the future, so it can't be recorded yet.",
+    "statusFor": "Attendance for {name}",
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused"
+    },
+    "save": "Save attendance",
+    "update": "Update attendance",
+    "saved": "Saved: {present} present, {absent} absent, {late} late, {excused} excused.",
+    "errors": {
+      "future": "Attendance can't be recorded for a future date.",
+      "outside_year": "This date is outside the class's academic year."
+    },
+    "summaryTitle": "Attendance this year",
+    "summary": "{absent} absent · {late} late · {excused} excused",
+    "recent": "Recent absences and lates",
+    "none": "No absences or lates recorded."
   }
 }
