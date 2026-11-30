@@ -309,13 +309,22 @@
     "saved": "Saved: {present} present, {absent} absent, {late} late, {excused} excused.",
     "errors": {
       "future": "Attendance can't be recorded for a future date.",
-      "outside_year": "This date is outside the class's academic year."
+      "outside_year": "This date is outside the class's academic year.",
+      "needs_period": "Subject classes take attendance per lesson. Choose a period.",
+      "not_scheduled": "This class isn't in the timetable for that period on this day."
     },
     "summaryTitle": "Attendance this year",
     "summary": "{absent} absent · {late} late · {excused} excused",
     "recent": "Recent absences and lates",
     "none": "No absences or lates recorded.",
-    "noticeHint": "Guardians of absent or late students get a message {minutes} minutes after you save, so you can still fix a mistake."
+    "noticeHint": "Guardians of absent or late students get a message {minutes} minutes after you save, so you can still fix a mistake.",
+    "wholeDay": "Whole day",
+    "pickLesson": "Choose the lesson",
+    "lesson": "{period}, {from}–{to}",
+    "noLessons": "This class has no lessons in the timetable on this day.",
+    "lessonHint": "Lesson attendance is for the class record; parents are only messaged from the daily homeroom register.",
+    "myLessons": "Your lessons today",
+    "homerooms": "Homerooms (daily register)"
   },
   "notices": {
     "title": "Notices to guardians",

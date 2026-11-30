@@ -14,6 +14,7 @@ type Overview = {
   year: { name: string } | null
   canRecordAll: boolean
   classes: { id: string; name: string; grade: string; students: number; taken: boolean; absent: number; late: number; mine: boolean }[]
+  myLessons: { sectionId: string; section: string; periodId: string; period: string; startsAt: string; endsAt: string; room: string | null; taken: boolean }[]
 }
 
 export default async function Attendance({ searchParams }: { searchParams: Promise<{ school?: string; date?: string }> }) {
@@ -34,12 +35,43 @@ export default async function Attendance({ searchParams }: { searchParams: Promi
       />
       <Switcher items={all.map((x) => ({ id: x.id, label: x.name }))} current={school.id} param="school" keep={{ date: o.date }} />
 
+      {o.myLessons.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-2 text-base font-semibold">{t("myLessons")}</h2>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {o.myLessons.map((l) => (
+              <li key={l.sectionId + l.periodId}>
+                <Link href={`/attendance/${l.sectionId}?date=${o.date}&period=${l.periodId}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-sunken/60">
+                  <span className="w-28 shrink-0">
+                    <bdi className="font-medium">{l.period}</bdi>
+                    <span className="block text-xs text-ink-muted tabular-nums" dir="ltr">
+                      {l.startsAt}–{l.endsAt}
+                    </span>
+                  </span>
+                  <span className="min-w-32 flex-1">
+                    <bdi className="font-medium">{l.section}</bdi>
+                    {l.room && (
+                      <span className="ms-2 text-ink-muted">
+                        · <bdi>{l.room}</bdi>
+                      </span>
+                    )}
+                  </span>
+                  {l.taken ? <Badge tone="success">{t("taken")}</Badge> : <Badge tone="warning">{t("notTaken")}</Badge>}
+                  <ChevronRight className="size-4 text-ink-muted rtl:-scale-x-100" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!o.classes.length ? (
         <EmptyState icon={ClipboardCheck} title={t("emptyTitle")}>
           {o.year ? t("emptyBody") : t("noYear")}
         </EmptyState>
       ) : (
         <>
+          <h2 className="mb-1 text-base font-semibold">{t("homerooms")}</h2>
           <p className="mb-3 text-ink-muted">{t("progress", { taken, total: o.classes.length })}</p>
           <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
             {classes.map((c) => (

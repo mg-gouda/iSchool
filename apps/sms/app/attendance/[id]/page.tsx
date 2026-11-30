@@ -19,6 +19,9 @@ type Day = {
   schoolId: string
   date: string
   today: string
+  periodId: string | null
+  isHomeroom: boolean
+  lessons: { periodId: string; name: string; startsAt: string; endsAt: string; room: string | null }[]
   canRecord: boolean
   taken: boolean
   counts: Record<Status, number>
@@ -34,10 +37,16 @@ const checked: Record<Status, string> = {
   excused: "peer-checked:bg-sunken peer-checked:text-ink peer-checked:border-line-strong",
 }
 
-export default async function TakeAttendance({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string }> }) {
+export default async function TakeAttendance({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string; period?: string }> }) {
   const [{ id }, { date }] = await Promise.all([params, searchParams])
+
   const [t, format, locale, user, nav] = await Promise.all([getTranslations("attendance"), getFormatter(), getLocale(), currentUser(), smsNav()])
-  const d = await api<Day>(`/sections/${id}/attendance${date ? `?date=${date}` : ""}`)
+  const { period } = await searchParams
+  const d = await api<Day>(`/sections/${id}/attendance?${new URLSearchParams({ ...(date && { date }), ...(period && { period }) })}`)
+  const lesson = d.lessons.find((l) => l.periodId === d.periodId)
+  // Tabs: the daily register (homerooms) + each timetabled lesson that day.
+  const tabs = [...(d.isHomeroom ? [{ id: "", label: t("wholeDay") }] : []), ...d.lessons.map((l) => ({ id: l.periodId, label: `${l.name} · ${l.startsAt}` }))]
+  const noLessons = !d.isHomeroom && !d.lessons.length
   const editable = d.canRecord && d.date <= d.today
   const rows = await Promise.all(d.students.map(async (s) => ({ ...s, n: await names(s.fullName, s.fullNameAr) })))
   const subject = d.subject ? (locale === "ar" && d.subject.nameAr) || d.subject.name : null
@@ -59,10 +68,36 @@ export default async function TakeAttendance({ params, searchParams }: { params:
         actions={<DateNav date={d.date} today={d.today} />}
       />
 
-      {!rows.length ? (
+      {tabs.length > 1 && (
+        <nav className="mb-4 flex flex-wrap gap-2" aria-label={t("pickLesson")}>
+          {tabs.map((x) => {
+            const active = (x.id || null) === d.periodId
+            return (
+              <Link
+                key={x.id || "day"}
+                href={`?${new URLSearchParams({ date: d.date, ...(x.id && { period: x.id }) })}`}
+                aria-current={active ? "true" : undefined}
+                className={active ? "rounded-full border border-ink bg-ink px-3 py-1 text-[13px] text-bg" : "rounded-full border border-line-strong px-3 py-1 text-[13px] text-ink-muted hover:text-ink"}
+              >
+                <bdi>{x.label}</bdi>
+              </Link>
+            )
+          })}
+        </nav>
+      )}
+      {lesson && (
+        <p className="mb-3 text-ink-muted">
+          {t("lesson", { period: lesson.name, from: lesson.startsAt, to: lesson.endsAt })}
+          {lesson.room && <> · <bdi>{lesson.room}</bdi></>}
+        </p>
+      )}
+
+      {noLessons ? (
+        <p className="rounded-xl border border-dashed border-line-strong px-4 py-8 text-center text-ink-muted">{t("noLessons")}</p>
+      ) : !rows.length ? (
         <p className="rounded-xl border border-dashed border-line-strong px-4 py-8 text-center text-ink-muted">{t("noStudents")}</p>
       ) : (
-        <ActionForm action={saveAttendance.bind(null, id, d.date)} className="flex flex-col gap-4">
+        <ActionForm action={saveAttendance.bind(null, id, d.date, d.periodId)} className="flex flex-col gap-4">
           {!editable && <p className="text-ink-muted">{d.canRecord ? t("futureReadOnly") : t("readOnly")}</p>}
           {editable && (
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -110,7 +145,7 @@ export default async function TakeAttendance({ params, searchParams }: { params:
           {editable && (
             <div className="flex flex-col gap-1.5">
               <SubmitButton className="w-fit">{d.taken ? t("update") : t("save")}</SubmitButton>
-              <p className="text-[13px] text-ink-muted">{t("noticeHint", { minutes: Number(process.env.NOTIFY_DELAY_MINUTES ?? 10) })}</p>
+              <p className="text-[13px] text-ink-muted">{d.periodId ? t("lessonHint") : t("noticeHint", { minutes: Number(process.env.NOTIFY_DELAY_MINUTES ?? 10) })}</p>
             </div>
           )}
         </ActionForm>

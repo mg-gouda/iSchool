@@ -24,7 +24,7 @@ type Detail = {
   classes: { id: string; name: string; year: string; subjectCode: string | null; subjectName: string | null; subjectNameAr: string | null }[]
 }
 
-type Attendance = { counts: Record<"present" | "absent" | "late" | "excused", number>; records: { date: string; status: "absent" | "late" | "excused"; note: string | null; section: string }[] }
+type Attendance = { counts: Record<"present" | "absent" | "late" | "excused", number>; records: { date: string; status: "absent" | "late" | "excused"; note: string | null; section: string; period: string | null }[] }
 
 const Disclosure = ({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) => (
   <details className="mt-4">
@@ -165,9 +165,14 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
             {att.records.length ? (
               <ul className="flex flex-col gap-1 text-[13px]">
                 {att.records.slice(0, 8).map((r) => (
-                  <li key={r.date + r.section} className="flex items-center gap-2">
+                  <li key={r.date + r.section + (r.period ?? "")} className="flex items-center gap-2">
                     <Badge tone={r.status === "absent" ? "danger" : r.status === "late" ? "warning" : "neutral"}>{ta(`status.${r.status}`)}</Badge>
                     <bdi>{format.dateTime(new Date(`${r.date}T12:00:00Z`), "date")}</bdi>
+                    {r.period && (
+                      <span className="text-ink-muted">
+                        · <bdi>{r.section}</bdi> · <bdi>{r.period}</bdi>
+                      </span>
+                    )}
                     {r.note && <span className="text-ink-muted">· {r.note}</span>}
                   </li>
                 ))}

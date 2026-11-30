@@ -64,7 +64,8 @@ export class AttendanceController {
       const lessons = (await lessonsOn(tx, id, date)).map((l) => ({ ...l, ...hhmm(l) }))
       // No period asked: homerooms show the daily register; subject classes their first lesson that day.
       const periodId = q.period ?? (isHomeroom ? null : (lessons[0]?.periodId ?? null))
-      if (periodId || !isHomeroom) checkSlot(isHomeroom, periodId, lessons)
+      // A subject class on a day without lessons: nothing to record, but still a valid (read-only) view.
+      if (periodId || (!isHomeroom && q.period)) checkSlot(isHomeroom, periodId, lessons)
       const students = await tx
         .select({ studentId: student.id, personId: student.personId, code: student.code, fullName: person.fullName, fullNameAr: person.fullNameAr, status: attendance.status, note: attendance.note })
         .from(enrollment)
@@ -77,7 +78,7 @@ export class AttendanceController {
       return {
         section: s.section, grade: s.grade, year: s.year, subject: s.subject, schoolId: s.schoolId, date, today: todayLocal(),
         periodId, isHomeroom, lessons,
-        canRecord: await canRecord(tx, auth, id, s.schoolId),
+        canRecord: (isHomeroom || !!periodId) && (await canRecord(tx, auth, id, s.schoolId)),
         taken: marked.length > 0,
         counts: tally(marked),
         students,
