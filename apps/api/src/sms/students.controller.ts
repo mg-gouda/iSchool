@@ -32,7 +32,7 @@ const personFields = {
   birthDate: blank(isoDate),
   gender: blank(z.enum(["male", "female"])),
 }
-const admitBody = z.object({
+export const admitBody = z.object({
   ...personFields,
   code: optionalText(30),
   gradeLevelId: blank(z.uuid()),
@@ -48,6 +48,7 @@ const listQuery = z.object({
 })
 
 type Guardian = z.infer<typeof guardianBody>
+export type AdmitData = z.infer<typeof admitBody>
 
 // Next free numeric code for the school: <year>0001, <year>0002… Concurrent admits can collide → 409, retry.
 async function nextCode(tx: Tx, schoolId: string) {
@@ -71,6 +72,20 @@ async function linkGuardian(tx: Tx, auth: Auth, schoolId: string, studentPersonI
   await tx.insert(roleAssignment).values({ tenantId: auth.tenantId, personId: existing.id, role: "guardian", schoolId }).onConflictDoNothing()
   await tx.insert(guardianLink).values({ tenantId: auth.tenantId, guardianId: existing.id, studentId: studentPersonId, relation: g.relation }).onConflictDoNothing()
   return { personId: existing.id, reused }
+}
+
+// Shared by single admit and CSV import, so both follow identical rules. Grade must already be checked.
+export async function admitInTx(tx: Tx, auth: Auth, schoolId: string, { guardians, code, gradeLevelId, admittedOn, ...p }: AdmitData) {
+  const [sp] = await tx.insert(person).values({ ...p, tenantId: auth.tenantId }).returning({ id: person.id })
+  const [created] = await tx
+    .insert(student)
+    .values({ tenantId: auth.tenantId, personId: sp.id, schoolId, code: code ?? (await nextCode(tx, schoolId)), gradeLevelId, admittedOn })
+    .returning()
+  await tx.insert(roleAssignment).values({ tenantId: auth.tenantId, personId: sp.id, role: "student", schoolId }).onConflictDoNothing()
+  const linked = []
+  for (const g of guardians) linked.push(await linkGuardian(tx, auth, schoolId, sp.id, g))
+  await emit(tx, "student.admitted", { studentId: created.id, personId: sp.id, schoolId, gradeLevelId })
+  return { ...created, guardians: linked }
 }
 
 async function studentOr404(tx: Tx, id: string) {
@@ -114,20 +129,11 @@ export class StudentsController {
   @Post("schools/:id/students")
   admit(@CurrentAuth() auth: Auth, @Param("id", ParseUUIDPipe) schoolId: string, @Body() body: unknown) {
     assertEditStudents(auth, schoolId)
-    const { guardians, code, gradeLevelId, admittedOn, ...p } = parse(admitBody, body)
+    const data = parse(admitBody, body)
     return withTenant(auth, async (tx) => {
       await schoolOr404(tx, schoolId)
-      if (gradeLevelId) await assertGradeInSchool(tx, gradeLevelId, schoolId)
-      const [sp] = await tx.insert(person).values({ ...p, tenantId: auth.tenantId }).returning({ id: person.id })
-      const [created] = await tx
-        .insert(student)
-        .values({ tenantId: auth.tenantId, personId: sp.id, schoolId, code: code ?? (await nextCode(tx, schoolId)), gradeLevelId, admittedOn })
-        .returning()
-      await tx.insert(roleAssignment).values({ tenantId: auth.tenantId, personId: sp.id, role: "student", schoolId }).onConflictDoNothing()
-      const linked = []
-      for (const g of guardians) linked.push(await linkGuardian(tx, auth, schoolId, sp.id, g))
-      await emit(tx, "student.admitted", { studentId: created.id, personId: sp.id, schoolId, gradeLevelId })
-      return { ...created, guardians: linked }
+      if (data.gradeLevelId) await assertGradeInSchool(tx, data.gradeLevelId, schoolId)
+      return admitInTx(tx, auth, schoolId, data)
     })
   }
 

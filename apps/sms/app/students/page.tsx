@@ -5,7 +5,7 @@ import { Button, buttonClass } from "@ischool/ui/button"
 import { cn } from "@ischool/ui/cn"
 import { EmptyState } from "@ischool/ui/empty-state"
 import { controlClass } from "@ischool/ui/field"
-import { Search, UserPlus, Users } from "lucide-react"
+import { FileUp, Search, UserPlus, Users } from "lucide-react"
 import Link from "next/link"
 import { getFormatter, getTranslations } from "next-intl/server"
 import { canEditStudents, currentSchool, currentUser, me, names, smsNav } from "../shell"
@@ -27,10 +27,16 @@ export default async function Students({ searchParams }: { searchParams: Promise
   const canEdit = canEditStudents(m.roles, school.id)
   const filtered = !!(params.q || params.grade || params.status)
   const admit = canEdit && (
-    <Link href={`/students/new?school=${school.id}`} className={buttonClass()}>
-      <UserPlus className="size-4" aria-hidden />
-      {t("admit")}
-    </Link>
+    <span className="flex flex-wrap gap-2">
+      <Link href={`/students/import?school=${school.id}`} className={buttonClass({ variant: "secondary" })}>
+        <FileUp className="size-4" aria-hidden />
+        {t("importCsv")}
+      </Link>
+      <Link href={`/students/new?school=${school.id}`} className={buttonClass()}>
+        <UserPlus className="size-4" aria-hidden />
+        {t("admit")}
+      </Link>
+    </span>
   )
   const pageHref = (p: number) => `?${new URLSearchParams({ ...Object.fromEntries(query), school: school.id, page: String(p) })}`
   const from = (list.page - 1) * list.pageSize + 1

@@ -79,7 +79,7 @@
     "admit": "Admit student",
     "admitTitle": "Admit a student",
     "emptyTitle": "No students yet",
-    "emptyBody": "Admit students one at a time here. Bulk import from a spreadsheet is coming next.",
+    "emptyBody": "Admit students one at a time, or import a whole class list from a spreadsheet.",
     "search": "Search students",
     "searchPh": "Name, code or national ID",
     "grade": "Grade",
@@ -144,7 +144,8 @@
     },
     "secondGuardianShort": "Second guardian",
     "classes": "Classes",
-    "noClasses": "Not in any class yet."
+    "noClasses": "Not in any class yet.",
+    "importCsv": "Import from CSV"
   },
   "classes": {
     "title": "Classes",
@@ -167,5 +168,67 @@
     "pickSome": "Choose at least one student.",
     "conflict": "Some students are already in another class for this subject this year. Remove them there first:",
     "conflictHomeroom": "Some students are already in another homeroom this year. Move them out of it first:"
+  },
+  "import": {
+    "title": "Import students",
+    "back": "Students",
+    "step1": "1. Get the template",
+    "step1Hint": "Fill one row per student. Keep the header row as it is; extra columns are ignored.",
+    "template": "Download template (CSV)",
+    "step2": "2. Check and import",
+    "step2Hint": "Nothing is saved until every row is valid. Checking shows exactly what will happen, including guardians linked to existing records.",
+    "file": "CSV file",
+    "check": "Check file",
+    "noFile": "Choose a CSV file first.",
+    "tooBig": "The file is too large (6 MB max).",
+    "rows": "{n, plural, one {# row} other {# rows}}",
+    "ready": "{n} ready",
+    "problems": "{n, plural, one {# row needs fixing} other {# rows need fixing}}",
+    "summary": "Guardians: {created} new, {linked} linked to existing records. {placed} students placed in homerooms of {year}.",
+    "unknownColumns": "Ignored unknown columns:",
+    "fixTitle": "Fix these in your spreadsheet",
+    "fixHint": "Then save it again as CSV and check it once more. Row numbers match the spreadsheet.",
+    "row": "Row",
+    "column": "Column",
+    "problem": "Problem",
+    "previewTitle": "Preview",
+    "imported": "Imported",
+    "code": "Code",
+    "name": "Name",
+    "homeroom": "Homeroom",
+    "guardians": "Guardians",
+    "linked": "Existing",
+    "new": "New",
+    "previewMore": "…and {n} more.",
+    "commit": "Import {n, plural, one {# student} other {# students}}",
+    "done": "{n, plural, one {# student imported.} other {# students imported.}}",
+    "viewStudents": "View students",
+    "columns": {
+      "full_name": "Required. Student name in English.",
+      "full_name_ar": "Student name in Arabic.",
+      "student_code": "Leave empty to number automatically.",
+      "national_id": "Used to catch duplicates on re-import.",
+      "birth_date": "DD/MM/YYYY or YYYY-MM-DD.",
+      "gender": "male / female (or ذكر / أنثى).",
+      "grade": "Grade name exactly as in Setup.",
+      "homeroom": "Optional homeroom class of the current year, e.g. 4A.",
+      "guardianN": "name, name_ar, relation (father/mother/guardian), phone, email, national_id. Guardian 1 needs a name and a phone or email."
+    },
+    "errors": {
+      "duplicate_in_file": "same as row {row}",
+      "already_student": "already a student here (code {code})",
+      "duplicate_code": "student code already in use",
+      "unknown_grade": "no grade named \"{value}\"",
+      "unknown_homeroom": "no homeroom named \"{value}\" in {year}",
+      "homeroom_grade": "homeroom {value} is for another grade",
+      "no_year": "no current academic year",
+      "failed": "couldn't save this row"
+    },
+    "fileErrors": {
+      "missing_columns": "This file doesn't look like the template: it needs a full_name column.",
+      "empty": "The file has no student rows.",
+      "too_many": "At most 2,000 students per file. Split it into smaller files."
+    },
+    "columnsTitle": "What goes in each column"
   }
 }
