@@ -1,11 +1,11 @@
 import { api } from "@ischool/auth/server"
 import type { NavItem, ShellUser } from "@ischool/ui/app-shell"
-import { Layers, LayoutGrid, Settings2, Users } from "lucide-react"
+import { IdCard, Layers, LayoutGrid, Settings2, Users } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 import { cache } from "react"
 
 export type Assignment = { role: string; schoolId: string | null }
-type Me = { tenantName: string; person: { fullName: string }; roles: Assignment[] }
+type Me = { tenantName: string; person: { id: string; fullName: string }; roles: Assignment[] }
 
 // One /me per request, however many components ask.
 export const me = cache(() => api<Me>("/me"))
@@ -18,6 +18,8 @@ export async function currentUser(): Promise<ShellUser> {
 // Mirrors the API's canManageSchool, to hide forms the API would reject anyway.
 export const canManageSchool = (roles: Assignment[], schoolId: string) =>
   roles.some((r) => r.role === "tenant_admin" || (r.role === "school_admin" && r.schoolId === schoolId))
+
+export const isTenantAdmin = (roles: Assignment[]) => roles.some((r) => r.role === "tenant_admin")
 
 // Mirrors the API's canEditStudents (registrars are staff).
 export const canEditStudents = (roles: Assignment[], schoolId: string) =>
@@ -44,6 +46,7 @@ export async function smsNav(): Promise<NavItem[]> {
     { href: "/", label: t("overview"), icon: <LayoutGrid /> },
     { href: "/students", label: t("students"), icon: <Users /> },
     { href: "/classes", label: t("classes"), icon: <Layers /> },
+    { href: "/staff", label: t("staff"), icon: <IdCard /> },
     { href: "/setup", label: t("setup"), icon: <Settings2 /> },
   ]
 }

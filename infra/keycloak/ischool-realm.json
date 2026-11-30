@@ -32,10 +32,19 @@
     },
     {
       "clientId": "ischool-dev",
-      "name": "DEV ONLY: password grant for tests \u2014 never import into prod",
+      "name": "DEV ONLY: password grant for tests — never import into prod",
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "ischool-api",
+      "name": "iSchool API (service account: user provisioning only)",
+      "publicClient": false,
+      "secret": "dev-ischool-api-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
     }
   ],
   "users": [
@@ -70,10 +79,30 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "service-account-ischool-api",
+      "enabled": true,
+      "serviceAccountClientId": "ischool-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users"
+        ]
+      }
     }
   ],
   "loginTheme": "ischool",
   "displayName": "iSchool",
   "resetPasswordAllowed": true,
-  "rememberMe": true
+  "rememberMe": true,
+  "smtpServer": {
+    "host": "ischool-mailpit",
+    "port": "1025",
+    "from": "no-reply@ischool.local",
+    "fromDisplayName": "iSchool"
+  },
+  "actionTokenGeneratedByAdminLifespan": 259200,
+  "emailTheme": "ischool"
 }

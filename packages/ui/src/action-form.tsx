@@ -5,7 +5,7 @@ import { Button } from "./button"
 
 // Server actions return this. `ok` is a timestamp so repeated successes still trigger the reset effect.
 // `invalid` = element ids to mark aria-invalid (first one gets focus).
-export type FormState = { ok?: number; error?: string; invalid?: string[] } | null
+export type FormState = { ok?: number; error?: string; notice?: string; invalid?: string[] } | null
 type Action = (state: FormState, data: FormData) => Promise<FormState>
 
 const Pending = createContext(false)
@@ -44,6 +44,11 @@ export function ActionForm({ action, children, className }: { action: Action; ch
       {state?.error && (
         <p role="alert" className="whitespace-pre-line text-[13px] text-danger">
           {state.error}
+        </p>
+      )}
+      {state?.notice && (
+        <p role="status" className="text-[13px] text-success">
+          {state.notice}
         </p>
       )}
     </form>

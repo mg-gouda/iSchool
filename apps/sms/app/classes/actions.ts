@@ -39,3 +39,17 @@ export async function removeFromClass(sectionId: string, studentId: string) {
   await apiSend("DELETE", `/sections/${sectionId}/enrollments/${studentId}`)
   revalidatePath(`/classes/${sectionId}`)
 }
+
+export async function assignTeacher(sectionId: string, _: FormState, f: FormData): Promise<FormState> {
+  const personId = f.get("personId")
+  if (typeof personId !== "string" || !personId) return { error: (await getTranslations("classes"))("pickTeacher") }
+  const res = await apiSend("POST", `/sections/${sectionId}/teachers`, { personId })
+  if (!res.ok) return failure(res)
+  revalidatePath(`/classes/${sectionId}`)
+  return { ok: Date.now() }
+}
+
+export async function unassignTeacher(sectionId: string, personId: string) {
+  await apiSend("DELETE", `/sections/${sectionId}/teachers/${personId}`)
+  revalidatePath(`/classes/${sectionId}`)
+}

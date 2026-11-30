@@ -6,7 +6,8 @@ import { ArrowLeft, UserPlus, X } from "lucide-react"
 import Link from "next/link"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import { canEditStudents, currentUser, me, names, smsNav } from "../../shell"
-import { enrollGrade, enrollSelected, removeFromClass } from "../actions"
+import { assignTeacher, enrollGrade, enrollSelected, removeFromClass, unassignTeacher } from "../actions"
+import { Select } from "@ischool/ui/select"
 
 type Student = { id: string; code: string; fullName: string; fullNameAr: string | null; since?: string | null }
 type Roster = {
@@ -16,13 +17,17 @@ type Roster = {
   grade: { id: string; name: string }
   subject: { code: string; name: string; nameAr: string | null } | null
   students: Student[]
+  teachers: { personId: string; fullName: string; fullNameAr: string | null }[]
 }
+type Staff = { personId: string; fullName: string; fullNameAr: string | null; roles: string[] }
 
 export default async function ClassRoster({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const [t, format, locale, user, nav, m, r] = await Promise.all([getTranslations("classes"), getFormatter(), getLocale(), currentUser(), smsNav(), me(), api<Roster>(`/sections/${id}`)])
   const canEdit = canEditStudents(m.roles, r.schoolId)
-  const eligible = canEdit ? await api<Student[]>(`/sections/${id}/eligible`) : []
+  const [eligible, staff] = canEdit ? await Promise.all([api<Student[]>(`/sections/${id}/eligible`), api<Staff[]>(`/schools/${r.schoolId}/staff`)]) : [[], []]
+  const assignable = staff.filter((s) => s.roles.includes("teacher") && !r.teachers.some((x) => x.personId === s.personId))
+  const teachers = await Promise.all(r.teachers.map(async (x) => ({ ...x, n: await names(x.fullName, x.fullNameAr) })))
   const subjectName = r.subject ? (locale === "ar" && r.subject.nameAr) || r.subject.name : t("homeroom")
   const named = async (s: Student) => ({ ...s, n: await names(s.fullName, s.fullNameAr) })
   const [students, candidates] = await Promise.all([Promise.all(r.students.map(named)), Promise.all(eligible.map(named))])
@@ -34,6 +39,47 @@ export default async function ClassRoster({ params }: { params: Promise<{ id: st
         {t("title")}
       </Link>
       <PageHeader title={r.section.name} description={<bdi>{[r.grade.name, subjectName, r.year.name].join(" · ")}</bdi>} />
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">{t("teachers")}</h2>
+        <div className="flex flex-wrap items-end gap-3">
+          {teachers.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {teachers.map((x) => (
+                <li key={x.personId} className="flex h-9 items-center gap-1 rounded-lg border border-line bg-surface ps-3 pe-1">
+                  <bdi className="font-medium">{x.n.primary}</bdi>
+                  {canEdit && (
+                    <form action={unassignTeacher.bind(null, id, x.personId)}>
+                      <button className={buttonClass({ variant: "ghost", size: "sm" })} aria-label={t("removeTeacher", { name: x.n.primary })}>
+                        <X className="size-4" aria-hidden />
+                      </button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-ink-muted">{t("noTeachers")}</p>
+          )}
+          {canEdit &&
+            (assignable.length ? (
+              <ActionForm action={assignTeacher.bind(null, id)} className="flex items-end gap-2">
+                <Select label={t("assignLabel")} name="personId" id="assign-teacher" className="min-w-56">
+                  {await Promise.all(
+                    assignable.map(async (x) => (
+                      <option key={x.personId} value={x.personId}>
+                        {(await names(x.fullName, x.fullNameAr)).primary}
+                      </option>
+                    )),
+                  )}
+                </Select>
+                <SubmitButton variant="secondary">{t("assign")}</SubmitButton>
+              </ActionForm>
+            ) : (
+              !teachers.length && <p className="text-[13px] text-ink-muted">{t("noTeacherStaff")}</p>
+            ))}
+        </div>
+      </section>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section>

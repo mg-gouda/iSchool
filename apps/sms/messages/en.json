@@ -3,7 +3,8 @@
     "overview": "Overview",
     "setup": "Setup",
     "students": "Students",
-    "classes": "Classes"
+    "classes": "Classes",
+    "staff": "Staff"
   },
   "home": {
     "welcome": "Welcome, {name}",
@@ -167,7 +168,15 @@
     "allIn": "Every active {grade} student is already in this class.",
     "pickSome": "Choose at least one student.",
     "conflict": "Some students are already in another class for this subject this year. Remove them there first:",
-    "conflictHomeroom": "Some students are already in another homeroom this year. Move them out of it first:"
+    "conflictHomeroom": "Some students are already in another homeroom this year. Move them out of it first:",
+    "teachers": "Teachers",
+    "noTeachers": "No teacher assigned yet.",
+    "assign": "Assign",
+    "assignLabel": "Teacher",
+    "removeTeacher": "Remove {name} as teacher",
+    "noTeacherStaff": "Add teachers on the Staff page first.",
+    "pickTeacher": "Choose a teacher.",
+    "assignTeacher": "Assign teacher"
   },
   "import": {
     "title": "Import students",
@@ -230,5 +239,37 @@
       "too_many": "At most 2,000 students per file. Split it into smaller files."
     },
     "columnsTitle": "What goes in each column"
+  },
+  "staff": {
+    "title": "Staff",
+    "add": "Add staff member",
+    "addSubmit": "Add staff member",
+    "emptyTitle": "No staff yet",
+    "emptyBody": "Add teachers and registrars here. Each gets an email invitation to set their own password.",
+    "emailHint": "The invitation goes here, and it becomes their login.",
+    "inviteNow": "Send a login invitation now",
+    "inviteHint": "They'll set their own password from the email. You can also send it later.",
+    "manage": "Manage",
+    "saveRoles": "Save roles",
+    "resend": "Resend invitation",
+    "createLogin": "Create login and invite",
+    "disable": "Disable login",
+    "enable": "Enable login",
+    "login": {
+      "none": "No login",
+      "invited": "Invited",
+      "active": "Active",
+      "disabled": "Login disabled"
+    },
+    "fields": {
+      "fullName": "Full name (English)",
+      "fullNameAr": "Full name (Arabic)",
+      "email": "Email",
+      "phone": "Phone",
+      "roles": "Roles"
+    },
+    "inviteSent": "Invitation sent to {email}.",
+    "rolesSaved": "Roles saved.",
+    "you": "you"
   }
 }

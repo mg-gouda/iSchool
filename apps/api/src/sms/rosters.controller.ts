@@ -6,7 +6,7 @@ import { z } from "zod"
 import { assertEditStudents, assertViewSchool, CurrentAuth, type Auth } from "../auth/auth"
 import { parse } from "../common/validate"
 import { withTenant, type Tx } from "../db/client"
-import { academicYear, enrollment, gradeLevel, person, section, subject } from "../db/schema/core"
+import { academicYear, enrollment, gradeLevel, person, roleAssignment, section, subject } from "../db/schema/core"
 import { student } from "../db/schema/sms"
 import { emit } from "../outbox/outbox"
 
@@ -44,7 +44,13 @@ export class RostersController {
         .innerJoin(person, eq(person.id, student.personId))
         .where(and(eq(enrollment.sectionId, id), active))
         .orderBy(asc(person.fullName))
-      return { ...s, students }
+      const teachers = await tx
+        .select({ personId: person.id, fullName: person.fullName, fullNameAr: person.fullNameAr, email: person.email })
+        .from(enrollment)
+        .innerJoin(person, eq(person.id, enrollment.personId))
+        .where(and(eq(enrollment.sectionId, id), eq(enrollment.role, "teacher"), isNull(enrollment.endsOn)))
+        .orderBy(asc(person.fullName))
+      return { ...s, students, teachers }
     })
   }
 
@@ -112,6 +118,44 @@ export class RostersController {
         .returning({ personId: enrollment.personId })
       if (added.length) await emit(tx, "enrollment.added", { sectionId: id, personIds: added.map((a) => a.personId) })
       return { added: added.length, alreadyEnrolled: picked.length - added.length }
+    })
+  }
+
+  // Teachers: anyone holding the teacher role at this school. No per-subject limit (co-teaching is normal).
+  @Post(":id/teachers")
+  async addTeacher(@CurrentAuth() auth: Auth, @Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const { personId } = parse(z.object({ personId: z.uuid() }), body)
+    return withTenant(auth, async (tx) => {
+      const s = await sectionOr404(tx, id)
+      assertEditStudents(auth, s.schoolId)
+      const [isTeacher] = await tx
+        .select({ id: roleAssignment.id })
+        .from(roleAssignment)
+        .where(and(eq(roleAssignment.personId, personId), eq(roleAssignment.schoolId, s.schoolId), eq(roleAssignment.role, "teacher")))
+      if (!isTeacher) throw new BadRequestException("Only teachers of this school can be assigned")
+      const added = await tx
+        .insert(enrollment)
+        .values({ tenantId: auth.tenantId, sectionId: id, personId, role: "teacher", startsOn: sql`current_date` })
+        .onConflictDoUpdate({ target: [enrollment.sectionId, enrollment.personId], set: { endsOn: null, role: "teacher", startsOn: sql`current_date` }, setWhere: isNotNull(enrollment.endsOn) })
+        .returning({ personId: enrollment.personId })
+      if (added.length) await emit(tx, "enrollment.added", { sectionId: id, personIds: [personId], role: "teacher" })
+      return { added: added.length }
+    })
+  }
+
+  @Delete(":id/teachers/:personId")
+  @HttpCode(204)
+  async removeTeacher(@CurrentAuth() auth: Auth, @Param("id", ParseUUIDPipe) id: string, @Param("personId", ParseUUIDPipe) personId: string) {
+    await withTenant(auth, async (tx) => {
+      const s = await sectionOr404(tx, id)
+      assertEditStudents(auth, s.schoolId)
+      const ended = await tx
+        .update(enrollment)
+        .set({ endsOn: sql`current_date` })
+        .where(and(eq(enrollment.sectionId, id), eq(enrollment.personId, personId), eq(enrollment.role, "teacher"), isNull(enrollment.endsOn)))
+        .returning({ id: enrollment.id })
+      if (!ended.length) throw new NotFoundException("Not a teacher of this class")
+      await emit(tx, "enrollment.removed", { sectionId: id, personId, role: "teacher" })
     })
   }
 
