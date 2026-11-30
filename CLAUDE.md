@@ -12,4 +12,4 @@ Integrated SMS (School Management) + LMS, multi-tenant, AR/EN. Standalone repo: 
 - Guardian notices: dev SMS + email land in Mailpit (http://localhost:8026). Real SMS provider not chosen yet (`SMS_DRIVER`).
 - Next ≥16.4.1 required (16.0–16.4.0 critical RCE advisories).
 - Checks: `pnpm typecheck`, `pnpm --filter @ischool/api test`, `pnpm check:contrast`, `pnpm screens` (Playwright visual smoke; needs services up).
-- Git: local only, no remote yet. Commit when a step is verified.
+- Git: public repo https://github.com/mg-gouda/iSchool (main). Commit when a step is verified; push only when the owner asks.
