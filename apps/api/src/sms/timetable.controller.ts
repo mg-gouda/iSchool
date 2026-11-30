@@ -7,7 +7,7 @@ import { assertEditStudents, assertManageSchool, assertViewSchool, CurrentAuth, 
 import { optionalText, parse, text } from "../common/validate"
 import { withTenant, type Tx } from "../db/client"
 import { academicYear, enrollment, person, section, subject } from "../db/schema/core"
-import { period, scheduleEntry, schoolWeek, student } from "../db/schema/sms"
+import { attendance, period, scheduleEntry, schoolWeek, student } from "../db/schema/sms"
 import { sectionOr404 } from "./rosters.controller"
 import { schoolOr404 } from "./school"
 
@@ -78,8 +78,12 @@ export class TimetableController {
       const keep = b.periods.map((p) => p.id).filter((x): x is string => !!x)
       const removed = await tx.select({ id: period.id }).from(period).where(and(eq(period.schoolId, schoolId), keep.length ? notInArray(period.id, keep) : undefined))
       if (removed.length) {
-        const [used] = await tx.select({ id: scheduleEntry.id }).from(scheduleEntry).where(inArray(scheduleEntry.periodId, removed.map((r) => r.id))).limit(1)
-        if (used) throw new ConflictException("A removed period still has classes in the timetable. Move them first.")
+        const ids = removed.map((r) => r.id)
+        const [used] = await tx.select({ id: scheduleEntry.id }).from(scheduleEntry).where(inArray(scheduleEntry.periodId, ids)).limit(1)
+        if (used) throw new ConflictException({ message: "A removed period still has classes in the timetable. Move them first.", code: "period_in_use" })
+        // Attendance history points at periods; keep them (rename instead of removing).
+        const [taken] = await tx.select({ id: attendance.id }).from(attendance).where(inArray(attendance.periodId, ids)).limit(1)
+        if (taken) throw new ConflictException({ message: "A removed period has attendance history. Rename it instead.", code: "period_has_attendance" })
         await tx.delete(period).where(inArray(period.id, removed.map((r) => r.id)))
       }
       // Shift ordinals out of the way first so the (school, ordinal) unique key can't collide mid-update.

@@ -1,5 +1,5 @@
 // SMS-owned data. People live in core.person; this adds what makes a person a student of a school.
-import { date, index, integer, pgSchema, smallint, text, time, timestamp, unique, uuid } from "drizzle-orm/pg-core"
+import { type AnyPgColumn, date, index, integer, pgSchema, smallint, text, time, timestamp, unique, uuid } from "drizzle-orm/pg-core"
 import { createdAt, gradeLevel, id, person, school, section, tenantId, tenantRls } from "./core"
 
 export const sms = pgSchema("sms")
@@ -17,7 +17,7 @@ export const student = sms.table("student", {
   createdAt: createdAt(),
 }, (t) => [unique().on(t.schoolId, t.code), unique().on(t.schoolId, t.personId), tenantRls("student")])
 
-// Daily attendance per class (homerooms today; per-period once timetables exist). One mark per student per day per class.
+// Attendance per class: the daily register (period null) or a timetabled lesson. One mark per student per class/day/period.
 // Only exceptions need a choice in the UI, but every student gets a row so "taken" is explicit.
 export const attendance = sms.table("attendance", {
   id: id(),
@@ -25,11 +25,13 @@ export const attendance = sms.table("attendance", {
   sectionId: uuid("section_id").notNull().references(() => section.id),
   personId: uuid("person_id").notNull().references(() => person.id),
   date: date("date").notNull(),
+  // null = the daily register (homeroom); otherwise one lesson from the timetable. Notices use the daily register only.
+  periodId: uuid("period_id").references((): AnyPgColumn => period.id),
   status: text("status").notNull(), // present | absent | late | excused
   note: text("note"),
   recordedBy: uuid("recorded_by").references(() => person.id),
   recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [unique().on(t.sectionId, t.personId, t.date), index().on(t.personId, t.date), tenantRls("attendance")])
+}, (t) => [unique("attendance_mark_unique").on(t.sectionId, t.personId, t.date, t.periodId).nullsNotDistinct(), index().on(t.personId, t.date), tenantRls("attendance")])
 
 // Messages to guardians (absence/late notices today). Created pending with a grace window so a teacher's
 // correction can cancel them before anyone is told. The sender claims due rows via sms.claim_notifications().

@@ -2,7 +2,7 @@
 // (so a one-student correction can't confuse it): create what's missing, cancel pending ones no longer true.
 // A poller then sends due notices across tenants via sms.claim_notifications().
 import { Controller, Get, Injectable, Logger, NotFoundException, OnApplicationShutdown, OnModuleInit, Param, ParseUUIDPipe, Query } from "@nestjs/common"
-import { and, desc, eq, inArray, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import { assertEditStudents, assertViewSchool, CurrentAuth, type Auth } from "../auth/auth"
 import { isoDate, parse } from "../common/validate"
@@ -13,12 +13,13 @@ import { OutboxService, type OutboxEvent } from "../outbox/outbox"
 import { deliver } from "./channels"
 import { render } from "./templates"
 
-type Recorded = { sectionId: string; schoolId: string; date: string }
+type Recorded = { sectionId: string; schoolId: string; date: string; periodId?: string | null }
 const KIND = { absent: "absence", late: "late" } as const
 const delayMinutes = () => Number(process.env.NOTIFY_DELAY_MINUTES ?? 10)
 
 async function reconcile(e: OutboxEvent) {
-  const { sectionId, schoolId, date } = e.payload as Recorded
+  const { sectionId, schoolId, date, periodId } = e.payload as Recorded
+  if (periodId) return // single lessons never message parents; the daily register does
   await withTenant({ tenantId: e.tenantId }, async (tx) => {
     const [sch] = await tx.select().from(school).where(eq(school.id, schoolId))
     const marks = await tx
@@ -26,7 +27,7 @@ async function reconcile(e: OutboxEvent) {
       .from(attendance)
       .innerJoin(student, and(eq(student.personId, attendance.personId), eq(student.schoolId, schoolId)))
       .innerJoin(person, eq(person.id, attendance.personId))
-      .where(and(eq(attendance.sectionId, sectionId), eq(attendance.date, date)))
+      .where(and(eq(attendance.sectionId, sectionId), eq(attendance.date, date), isNull(attendance.periodId)))
     if (!sch || !marks.length) return
 
     const notify = marks.filter((m) => m.status === "absent" || m.status === "late")
