@@ -35,3 +35,6 @@ export const phone = z
   .pipe(z.string().regex(/^\+?\d{8,15}$/, "invalid phone number"))
 // For ILIKE patterns built from user input.
 export const likeEscape = (v: string) => v.replace(/[\\%_]/g, "\\$&")
+
+// "Today" for schools. ponytail: one zone (Cairo) until schools carry their own time zone.
+export const todayLocal = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" })

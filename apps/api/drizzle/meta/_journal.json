@@ -29,6 +29,13 @@
       "when": 1795895782993,
       "tag": "0003_students",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796062141197,
+      "tag": "0004_attendance",
+      "breakpoints": true
     }
   ]
 }

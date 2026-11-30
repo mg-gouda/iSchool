@@ -30,3 +30,13 @@ export async function call(user, method, path, body) {
 }
 
 export const run = Date.now().toString(36) // unique suffix: tests re-run against the same dev DB
+
+// DEV ONLY: finish an invitation the way the email link would (set password, clear required actions).
+export async function activate(to) {
+  const t = (await (await fetch(`${process.env.KEYCLOAK_URL}/realms/master/protocol/openid-connect/token`, { method: "POST", body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", username: "admin", password: "admin" }) })).json()).access_token
+  const h = { authorization: `Bearer ${t}`, "content-type": "application/json" }
+  const [u] = await (await fetch(`${process.env.KEYCLOAK_URL}/admin/realms/ischool/users?exact=true&email=${encodeURIComponent(to)}`, { headers: h })).json()
+  await fetch(`${process.env.KEYCLOAK_URL}/admin/realms/ischool/users/${u.id}`, { method: "PUT", headers: h, body: JSON.stringify({ requiredActions: [], emailVerified: true }) })
+  await fetch(`${process.env.KEYCLOAK_URL}/admin/realms/ischool/users/${u.id}/reset-password`, { method: "PUT", headers: h, body: JSON.stringify({ type: "password", value: "dev", temporary: false }) })
+}
+

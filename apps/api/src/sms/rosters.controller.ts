@@ -16,7 +16,7 @@ const enrollBody = z
 
 const active = and(eq(enrollment.role, "student"), isNull(enrollment.endsOn))
 
-async function sectionOr404(tx: Tx, id: string) {
+export async function sectionOr404(tx: Tx, id: string) {
   const [row] = await tx
     .select({ section, year: academicYear, grade: gradeLevel, subject })
     .from(section)

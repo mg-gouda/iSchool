@@ -1,22 +1,12 @@
 // Needs API + Keycloak (with ischool-api service client) + Mailpit (:8026) up, DB seeded.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { call, DEMO_SCHOOL, run } from "./helpers.mjs"
+import { activate, call, DEMO_SCHOOL, run } from "./helpers.mjs"
 
 const ADMIN = "admin@demo.school"
-const KC = process.env.KEYCLOAK_URL
 const email = `teacher.${run}@demo.school`
 const staffOf = async () => (await call(ADMIN, "GET", `/schools/${DEMO_SCHOOL}/staff`)).body
 const mails = async (to) => (await (await fetch(`http://localhost:8026/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)).json()).messages ?? []
-
-// DEV ONLY: finish an invitation the way the email link would (set password, clear required actions).
-async function activate(to) {
-  const t = (await (await fetch(`${KC}/realms/master/protocol/openid-connect/token`, { method: "POST", body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", username: "admin", password: "admin" }) })).json()).access_token
-  const h = { authorization: `Bearer ${t}`, "content-type": "application/json" }
-  const [u] = await (await fetch(`${KC}/admin/realms/ischool/users?exact=true&email=${encodeURIComponent(to)}`, { headers: h })).json()
-  await fetch(`${KC}/admin/realms/ischool/users/${u.id}`, { method: "PUT", headers: h, body: JSON.stringify({ requiredActions: [], emailVerified: true }) })
-  await fetch(`${KC}/admin/realms/ischool/users/${u.id}/reset-password`, { method: "PUT", headers: h, body: JSON.stringify({ type: "password", value: "dev", temporary: false }) })
-}
 
 let teacher
 test("add teacher with invite: person + role + Keycloak user + invitation email", async () => {
